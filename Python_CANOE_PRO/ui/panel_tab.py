@@ -10,7 +10,7 @@ import time
 from PyQt5 import QtWidgets, QtCore
 
 from core.uds_client import UdsError, UdsNegative, UdsClient
-from core.stimulus import SensorOverride, BIT as OVR_BIT, mask_text
+from core.stimulus import SensorOverride, BIT as OVR_BIT, mask_text, FAULTS
 from ui.bzd_tab import BTN_STYLE, GREEN, RED, GREY, AMBER
 
 # DIDs
@@ -250,7 +250,7 @@ class PanelTab(QtWidgets.QWidget):
         self.chip_ovr = chip("none", GREY)
         grid.addWidget(self._label("Active"), 0, 0)
         grid.addWidget(self.chip_ovr, 0, 1, 1, 3)
-        self.ovr_chk, self.ovr_spin = {}, {}
+        self.ovr_chk, self.ovr_spin, self.ovr_mode = {}, {}, {}
         for r, (key, text, unit, lo, hi, dec, val) in enumerate([
                 ("vin", "Vin", "V", 0, 60, 2, 12.0), ("vout", "Vout", "V", 0, 60, 2, 12.0),
                 ("iin", "Iin", "A", -30, 30, 2, 0.0), ("iout", "Iout", "A", -30, 30, 2, 0.0),
@@ -262,7 +262,16 @@ class PanelTab(QtWidgets.QWidget):
             sp.setStyleSheet("background: #2d2d2d; color: white; padding: 3px; font-weight: bold;")
             sp.valueChanged.connect(lambda v, k=key: self.stim.set_values(**{k: v}))
             self.ovr_chk[key], self.ovr_spin[key] = chk, sp
-            grid.addWidget(chk, 1 + r, 0, 1, 2)
+            grid.addWidget(chk, 1 + r, 0, 1, 1)
+            if key in ("vin", "vout", "iin", "iout"):          # electrical fault presets for the ADC channels
+                cb = QtWidgets.QComboBox()
+                cb.addItem("Value", None)
+                for k, t in FAULTS.items():
+                    cb.addItem(t, k)
+                cb.setStyleSheet("background: #2d2d2d; color: white; padding: 2px;")
+                cb.currentIndexChanged.connect(lambda _=0, k=key: self._ovr_mode_changed(k))
+                self.ovr_mode[key] = cb
+                grid.addWidget(cb, 1 + r, 1, 1, 1)
             grid.addWidget(sp, 1 + r, 2, 1, 2)
         chk = QtWidgets.QCheckBox("Fuse blown")
         chk.setStyleSheet(CHK_STYLE)
@@ -386,9 +395,18 @@ class PanelTab(QtWidgets.QWidget):
         # control DIDs: the ECU may answer with a normalised value, so the echo is shown, not enforced
         self._do(label, lambda: self.uds.write_did(did, [value], check_echo=False).hex(" ").upper() or None)
 
+    def _ovr_mode_changed(self, key):
+        """Value or electrical fault preset of a voltage / current channel (applies live while streaming)."""
+        fault = self.ovr_mode[key].currentData()
+        self.ovr_spin[key].setEnabled(fault is None)
+        self.stim.set_values(**{key: fault if fault else self.ovr_spin[key].value()})
+
     def _ovr_apply(self):
         mask = 0
         values = {k: s.value() for k, s in self.ovr_spin.items()}
+        for k, cb in self.ovr_mode.items():
+            if cb.currentData():
+                values[k] = cb.currentData()
         for k, c in self.ovr_chk.items():
             if c.isChecked():
                 mask |= OVR_BIT[k]

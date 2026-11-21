@@ -40,10 +40,33 @@ def mask_text(mask):
     return ", ".join(k.capitalize() for k, b in BIT.items() if mask & b) or "none"
 
 
+# Electrical faults, as the DEM of the ECU sees them in the raw ADC counts (DemSf.c):
+#   short to GND  = 0 counts          short to VBAT = 1023 counts
+#   open circuit  = voltage channel 811..1022 (pulled up), current channel 1..399 (pulled down)
+FAULTS = {"gnd": "Short to GND", "vbat": "Short to VBAT", "open": "Open circuit"}
+
+
+def fault_counts(kind, is_current):
+    if kind == "gnd":
+        return 0
+    if kind == "vbat":
+        return 1023
+    if kind == "open":
+        return 390 if is_current else 815
+    raise ValueError(f"unknown fault '{kind}' (gnd, vbat, open)")
+
+
+def _counts(value, is_current):
+    """value = physical float, or one of the FAULTS keys, or ('raw', counts)."""
+    if isinstance(value, str):
+        return fault_counts(value, is_current)
+    return amps_to_counts(value) if is_current else volts_to_counts(value)
+
+
 def adc_frame(vin, vout, iin, iout):
-    """Payload of the 0xB0 frame from physical values."""
-    return bytes([FRAME_ADC]) + struct.pack(">HHHH", volts_to_counts(vin), volts_to_counts(vout),
-                                            amps_to_counts(iin), amps_to_counts(iout))
+    """Payload of the 0xB0 frame. Every argument is a physical value (V / A) or a fault key: 'gnd', 'vbat', 'open'."""
+    return bytes([FRAME_ADC]) + struct.pack(">HHHH", _counts(vin, False), _counts(vout, False),
+                                            _counts(iin, True), _counts(iout, True))
 
 
 def misc_frame(temp_c, hum_pct, fuse_ok):
