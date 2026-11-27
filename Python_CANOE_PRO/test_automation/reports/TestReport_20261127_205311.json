@@ -1,0 +1,1070 @@
+{
+ "project": "DCDC_AnalyzerPro_DiagnosticDebug_Cfg3",
+ "started": 1795809191.8742137,
+ "summary": {
+  "PASS": 28,
+  "FAIL": 1,
+  "ERROR": 1,
+  "SKIP": 0,
+  "ABORTED": 0
+ },
+ "tests": [
+  {
+   "id": "DIAG_001",
+   "title": "Session switching 10 01 / 10 03",
+   "tags": [
+    "uds",
+    "session"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 1.48,
+   "entries": [
+    [
+     0.36,
+     "step",
+     "10 03 -> extended"
+    ],
+    [
+     0.53,
+     "pass",
+     "F186 after 10 03  (expected 3, got 3)"
+    ],
+    [
+     0.74,
+     "pass",
+     "safety frame shows session 3  (expected 3, got 3.0)"
+    ],
+    [
+     0.74,
+     "step",
+     "10 01 -> default"
+    ],
+    [
+     0.93,
+     "pass",
+     "F186 after 10 01  (expected 1, got 1)"
+    ],
+    [
+     1.03,
+     "pass",
+     "safety frame shows session 1  (Session = 1)"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_002",
+   "title": "Unsupported session sub-function",
+   "tags": [
+    "uds",
+    "session"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 1.07,
+   "entries": [
+    [
+     0.44,
+     "pass",
+     "10 02 -> sub-function not supported  (expected NRC 0x12, got 0x12)"
+    ],
+    [
+     0.54,
+     "pass",
+     "10 00 -> sub-function not supported  (expected NRC 0x12, got 0x12)"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_003",
+   "title": "Reads are open in the default session",
+   "tags": [
+    "uds",
+    "session"
+   ],
+   "req": "",
+   "status": "FAIL",
+   "duration": 1.24,
+   "entries": [
+    [
+     0.53,
+     "pass",
+     "start in default session  (expected 1, got 1)"
+    ],
+    [
+     0.61,
+     "fail",
+     "22 0103 (PidDisable) answered in default session  (NRC 0x7F)"
+    ],
+    [
+     0.68,
+     "pass",
+     "22 0102 (Setpoint) answered in default session"
+    ],
+    [
+     0.74,
+     "pass",
+     "22 F186 (ActiveSession) answered in default session"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_004",
+   "title": "Writes: control DIDs open, others need the extended session",
+   "tags": [
+    "uds",
+    "session"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 1.31,
+   "entries": [
+    [
+     0.46,
+     "step",
+     "default session: setpoint (control DID) is writable"
+    ],
+    [
+     0.55,
+     "pass",
+     "2E 0102 in default session"
+    ],
+    [
+     0.55,
+     "step",
+     "default session: PID disable is gated"
+    ],
+    [
+     0.62,
+     "pass",
+     "2E 0103 in default session -> NRC 0x7F  (expected NRC 0x7F, got 0x7F)"
+    ],
+    [
+     0.62,
+     "step",
+     "extended session: PID disable is accepted"
+    ],
+    [
+     0.87,
+     "pass",
+     "2E 0103 in extended session"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_005",
+   "title": "ECU reset returns to the default session",
+   "tags": [
+    "uds",
+    "session",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.91,
+   "entries": [
+    [
+     0.55,
+     "pass",
+     "extended before reset  (expected 3, got 3)"
+    ],
+    [
+     0.55,
+     "step",
+     "11 02"
+    ],
+    [
+     3.35,
+     "pass",
+     "default session after reset  (expected 1, got 1)"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_006",
+   "title": "Relays follow the control DIDs",
+   "tags": [
+    "uds",
+    "io"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 1.73,
+   "entries": [
+    [
+     0.48,
+     "step",
+     "relay in on / off"
+    ],
+    [
+     0.61,
+     "pass",
+     "RelInStat = ON  (RelInStat = 1)"
+    ],
+    [
+     0.83,
+     "pass",
+     "RelInStat = OFF  (RelInStat = 0)"
+    ],
+    [
+     0.83,
+     "step",
+     "relay out on / off"
+    ],
+    [
+     1.13,
+     "pass",
+     "RelOutStat = ON  (RelOutStat = 1)"
+    ],
+    [
+     1.28,
+     "pass",
+     "RelOutStat = OFF  (RelOutStat = 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_001",
+   "title": "Override: mask write needs the extended session",
+   "tags": [
+    "override",
+    "uds"
+   ],
+   "req": "",
+   "status": "ERROR",
+   "duration": 1.06,
+   "entries": [
+    [
+     0.44,
+     "pass",
+     "2E 012C in default session -> NRC 0x7F  (expected NRC 0x7F, got 0x7F)"
+    ],
+    [
+     0.54,
+     "error",
+     "UdsNegative: NRC 0x7F Service Not Supported In Active Session (service 0x22)"
+    ],
+    [
+     0.54,
+     "trace",
+     "Traceback (most recent call last):\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\test_framework.py\", line 151, in run\n    case.fn(ctx)\n    ~~~~~~~^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\tests\\tc_sensors.py\", line 22, in ovr_001\n    t.expect_eq(t.ecu.uds.read_did(DID_OVERRIDE_MASK, 1)[0], 0, \"mask can be read, value 0\")\n                ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 139, in read_did\n    pkt = self.request(req, match=lambda p: p[1] == req[1] and p[2] == req[2])\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 104, in request\n    return self._request(payload, timeout, match)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 127, in _request\n    raise UdsNegative(sid, pkt[2], self._nrc.get(f\"0x{pkt[2]:02X}\", \"\"))\ncore.uds_client.UdsNegative: NRC 0x7F Service Not Supported In Active Session (service 0x22)\n"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_002",
+   "title": "Override: injected values reach the measurement",
+   "tags": [
+    "override"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 1.51,
+   "entries": [
+    [
+     0.44,
+     "step",
+     "Vin = 14 V, Iout = 2 A"
+    ],
+    [
+     0.75,
+     "pass",
+     "mask DID reads Vin|Iout  (expected 9, got 9)"
+    ],
+    [
+     0.75,
+     "pass",
+     "frame A4 shows the mask  (OverrideMask = 9)"
+    ],
+    [
+     0.85,
+     "pass",
+     "Vin follows the injected value  (Vin = 15.1903)"
+    ],
+    [
+     0.85,
+     "pass",
+     "Iout follows the injected value  (Iout = 2.03649)"
+    ],
+    [
+     0.85,
+     "step",
+     "change Vin while streaming"
+    ],
+    [
+     1.0,
+     "pass",
+     "Vin follows the new value  (Vin = 14.1098)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_003",
+   "title": "Override: released after 500 ms without frames",
+   "tags": [
+    "override"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 2.2,
+   "entries": [
+    [
+     0.87,
+     "pass",
+     "override active  (OverrideMask = 1)"
+    ],
+    [
+     0.87,
+     "step",
+     "tester stops streaming (mask stays written)"
+    ],
+    [
+     1.78,
+     "pass",
+     "ECU released the sensors on its own  (OverrideMask = 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_004",
+   "title": "Override: released by 10 01 and by mask 0",
+   "tags": [
+    "override",
+    "session"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 1.69,
+   "entries": [
+    [
+     0.61,
+     "pass",
+     "override active  (OverrideMask = 1)"
+    ],
+    [
+     0.61,
+     "step",
+     "10 01"
+    ],
+    [
+     0.79,
+     "pass",
+     "released by the session change  (OverrideMask = 0)"
+    ],
+    [
+     0.79,
+     "step",
+     "mask 0"
+    ],
+    [
+     1.11,
+     "pass",
+     "override active again  (OverrideMask = 2)"
+    ],
+    [
+     1.25,
+     "pass",
+     "released by mask 0  (OverrideMask = 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_IIN_VBAT",
+   "title": "Iin vbat -> DTC 0x1A0100",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 7.43,
+   "entries": [
+    [
+     0.82,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.82,
+     "step",
+     "iin = vbat"
+    ],
+    [
+     3.55,
+     "pass",
+     "DTC 0x1A0100 set  (status 0x02)"
+    ],
+    [
+     3.55,
+     "step",
+     "release"
+    ],
+    [
+     5.06,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_IIN_GND",
+   "title": "Iin gnd -> DTC 0x1A0110",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.46,
+   "entries": [
+    [
+     0.8,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.8,
+     "step",
+     "iin = gnd"
+    ],
+    [
+     3.6,
+     "pass",
+     "DTC 0x1A0110 set  (status 0x02)"
+    ],
+    [
+     3.6,
+     "step",
+     "release"
+    ],
+    [
+     5.04,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_IIN_OPEN",
+   "title": "Iin open -> DTC 0x1A0120",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.43,
+   "entries": [
+    [
+     0.76,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.76,
+     "step",
+     "iin = open"
+    ],
+    [
+     3.51,
+     "pass",
+     "DTC 0x1A0120 set  (status 0x02)"
+    ],
+    [
+     3.51,
+     "step",
+     "release"
+    ],
+    [
+     5.01,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_VIN_VBAT",
+   "title": "Vin vbat -> DTC 0x1A0101",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 7.34,
+   "entries": [
+    [
+     0.74,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.74,
+     "step",
+     "vin = vbat"
+    ],
+    [
+     3.5,
+     "pass",
+     "DTC 0x1A0101 set  (status 0x02)"
+    ],
+    [
+     3.5,
+     "step",
+     "release"
+    ],
+    [
+     5.02,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_VIN_GND",
+   "title": "Vin gnd -> DTC 0x1A0111",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.31,
+   "entries": [
+    [
+     0.71,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.71,
+     "step",
+     "vin = gnd"
+    ],
+    [
+     3.34,
+     "pass",
+     "DTC 0x1A0111 set  (status 0x02)"
+    ],
+    [
+     3.34,
+     "step",
+     "release"
+    ],
+    [
+     4.85,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_VIN_OPEN",
+   "title": "Vin open -> DTC 0x1A0121",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 7.32,
+   "entries": [
+    [
+     0.73,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.73,
+     "step",
+     "vin = open"
+    ],
+    [
+     3.48,
+     "pass",
+     "DTC 0x1A0121 set  (status 0x02)"
+    ],
+    [
+     3.48,
+     "step",
+     "release"
+    ],
+    [
+     5.0,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_IOUT_VBAT",
+   "title": "Iout vbat -> DTC 0x1A0102",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.37,
+   "entries": [
+    [
+     0.7,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.7,
+     "step",
+     "iout = vbat"
+    ],
+    [
+     3.38,
+     "pass",
+     "DTC 0x1A0102 set  (status 0x02)"
+    ],
+    [
+     3.38,
+     "step",
+     "release"
+    ],
+    [
+     4.88,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_IOUT_GND",
+   "title": "Iout gnd -> DTC 0x1A0112",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.42,
+   "entries": [
+    [
+     0.77,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.77,
+     "step",
+     "iout = gnd"
+    ],
+    [
+     3.49,
+     "pass",
+     "DTC 0x1A0112 set  (status 0x02)"
+    ],
+    [
+     3.49,
+     "step",
+     "release"
+    ],
+    [
+     4.93,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_IOUT_OPEN",
+   "title": "Iout open -> DTC 0x1A0122",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.45,
+   "entries": [
+    [
+     0.79,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.79,
+     "step",
+     "iout = open"
+    ],
+    [
+     3.53,
+     "pass",
+     "DTC 0x1A0122 set  (status 0x02)"
+    ],
+    [
+     3.53,
+     "step",
+     "release"
+    ],
+    [
+     5.06,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_VOUT_VBAT",
+   "title": "Vout vbat -> DTC 0x1A0103",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.95,
+   "entries": [
+    [
+     0.83,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.83,
+     "step",
+     "vout = vbat"
+    ],
+    [
+     3.56,
+     "pass",
+     "DTC 0x1A0103 set  (status 0x02)"
+    ],
+    [
+     3.56,
+     "step",
+     "release"
+    ],
+    [
+     5.0,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_VOUT_GND",
+   "title": "Vout gnd -> DTC 0x1A0113",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.76,
+   "entries": [
+    [
+     0.87,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.87,
+     "step",
+     "vout = gnd"
+    ],
+    [
+     3.71,
+     "pass",
+     "DTC 0x1A0113 set  (status 0x02)"
+    ],
+    [
+     3.71,
+     "step",
+     "release"
+    ],
+    [
+     5.27,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_DTC_VOUT_OPEN",
+   "title": "Vout open -> DTC 0x1A0123",
+   "tags": [
+    "override",
+    "dtc",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.34,
+   "entries": [
+    [
+     0.75,
+     "pass",
+     "DTC not set before the injection  (expected 0, got 0)"
+    ],
+    [
+     0.75,
+     "step",
+     "vout = open"
+    ],
+    [
+     3.44,
+     "pass",
+     "DTC 0x1A0123 set  (status 0x02)"
+    ],
+    [
+     3.44,
+     "step",
+     "release"
+    ],
+    [
+     4.85,
+     "pass",
+     "DTC gone after clear + release  (expected 0, got 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_001",
+   "title": "Vin overvoltage: DTC-only cause, converter keeps running",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.85,
+   "entries": [
+    [
+     1.65,
+     "pass",
+     "cause Vin overvoltage active  (Active = 4)"
+    ],
+    [
+     1.65,
+     "pass",
+     "safety state DEGRADED  (expected 1, got 1.0)"
+    ],
+    [
+     1.65,
+     "pass",
+     "converter still enabled  (expected 1, got 1.0)"
+    ],
+    [
+     1.65,
+     "step",
+     "release"
+    ],
+    [
+     3.47,
+     "pass",
+     "cause cleared  (Active = 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_002",
+   "title": "Vin critical overvoltage: shutdown",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.49,
+   "entries": [
+    [
+     1.45,
+     "pass",
+     "cause Vin critical active  (Active = 128)"
+    ],
+    [
+     1.45,
+     "pass",
+     "safety state SHUTDOWN  (State = 2)"
+    ],
+    [
+     1.45,
+     "pass",
+     "converter disabled  (expected 0, got 0.0)"
+    ],
+    [
+     1.45,
+     "pass",
+     "cause latched"
+    ],
+    [
+     1.45,
+     "step",
+     "release + safety reset"
+    ],
+    [
+     4.96,
+     "pass",
+     "safety state back to OK after the reset"
+    ],
+    [
+     4.96,
+     "pass",
+     "converter enabled again  (ConvEn = 1)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_003",
+   "title": "Vin undervoltage: DTC-only cause",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.97,
+   "entries": [
+    [
+     1.65,
+     "pass",
+     "cause Vin undervoltage active  (Active = 8)"
+    ],
+    [
+     1.65,
+     "pass",
+     "converter still enabled  (expected 1, got 1.0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_004",
+   "title": "Iin overcurrent: shutdown",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 5.39,
+   "entries": [
+    [
+     1.39,
+     "pass",
+     "cause Iin overcurrent active  (Active = 1)"
+    ],
+    [
+     1.39,
+     "pass",
+     "safety state SHUTDOWN  (State = 2)"
+    ],
+    [
+     1.39,
+     "pass",
+     "converter disabled  (expected 0, got 0.0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_005",
+   "title": "Iout overcurrent: DTC-only cause",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 4.12,
+   "entries": [
+    [
+     1.88,
+     "pass",
+     "cause Iout overcurrent active  (Active = 2)"
+    ],
+    [
+     1.88,
+     "pass",
+     "converter still enabled  (expected 1, got 1.0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_006",
+   "title": "Vout overvoltage: DTC-only cause",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.72,
+   "entries": [
+    [
+     1.86,
+     "pass",
+     "cause Vout overvoltage active  (Active = 16)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_007",
+   "title": "Fuse blown",
+   "tags": [
+    "override",
+    "safety",
+    "io"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.18,
+   "entries": [
+    [
+     0.9,
+     "pass",
+     "cause fuse blown active  (Active = 32)"
+    ],
+    [
+     0.9,
+     "pass",
+     "A4 FuseState = BLOWN  (FuseState = 1)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_008",
+   "title": "Overtemperature critical: shutdown",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 9.01,
+   "entries": [
+    [
+     1.52,
+     "pass",
+     "temperature signal follows  (Temp = 105)"
+    ],
+    [
+     2.43,
+     "pass",
+     "cause overtemperature active  (Active = 64)"
+    ],
+    [
+     2.43,
+     "pass",
+     "safety state SHUTDOWN  (State = 2)"
+    ]
+   ]
+  }
+ ]
+}

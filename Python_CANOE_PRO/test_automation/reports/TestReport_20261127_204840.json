@@ -1,0 +1,243 @@
+{
+ "project": "DCDC_AnalyzerPro_DiagnosticDebug_Cfg3",
+ "started": 1795808920.9056373,
+ "summary": {
+  "PASS": 8,
+  "FAIL": 0,
+  "ERROR": 0,
+  "SKIP": 0,
+  "ABORTED": 0
+ },
+ "tests": [
+  {
+   "id": "OVR_SAF_001",
+   "title": "Vin overvoltage: DTC-only cause, converter keeps running",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 4.04,
+   "entries": [
+    [
+     1.89,
+     "pass",
+     "cause Vin overvoltage active  (Active = 4)"
+    ],
+    [
+     1.89,
+     "pass",
+     "safety state DEGRADED  (expected 1, got 1.0)"
+    ],
+    [
+     1.89,
+     "pass",
+     "converter still enabled  (expected 1, got 1.0)"
+    ],
+    [
+     1.89,
+     "step",
+     "release"
+    ],
+    [
+     3.59,
+     "pass",
+     "cause cleared  (Active = 0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_002",
+   "title": "Vin critical overvoltage: shutdown",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 6.13,
+   "entries": [
+    [
+     1.68,
+     "pass",
+     "cause Vin critical active  (Active = 128)"
+    ],
+    [
+     1.68,
+     "pass",
+     "safety state SHUTDOWN  (State = 2)"
+    ],
+    [
+     1.68,
+     "pass",
+     "converter disabled  (expected 0, got 0.0)"
+    ],
+    [
+     1.68,
+     "pass",
+     "cause latched"
+    ],
+    [
+     1.68,
+     "step",
+     "release + safety reset"
+    ],
+    [
+     5.63,
+     "pass",
+     "safety state back to OK after the reset"
+    ],
+    [
+     5.63,
+     "pass",
+     "converter enabled again  (ConvEn = 1)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_003",
+   "title": "Vin undervoltage: DTC-only cause",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.95,
+   "entries": [
+    [
+     1.75,
+     "pass",
+     "cause Vin undervoltage active  (Active = 8)"
+    ],
+    [
+     1.75,
+     "pass",
+     "converter still enabled  (expected 1, got 1.0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_004",
+   "title": "Iin overcurrent: shutdown",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 4.96,
+   "entries": [
+    [
+     1.27,
+     "pass",
+     "cause Iin overcurrent active  (Active = 1)"
+    ],
+    [
+     1.27,
+     "pass",
+     "safety state SHUTDOWN  (State = 2)"
+    ],
+    [
+     1.27,
+     "pass",
+     "converter disabled  (expected 0, got 0.0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_005",
+   "title": "Iout overcurrent: DTC-only cause",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.43,
+   "entries": [
+    [
+     1.68,
+     "pass",
+     "cause Iout overcurrent active  (Active = 2)"
+    ],
+    [
+     1.68,
+     "pass",
+     "converter still enabled  (expected 1, got 1.0)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_006",
+   "title": "Vout overvoltage: DTC-only cause",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.79,
+   "entries": [
+    [
+     1.84,
+     "pass",
+     "cause Vout overvoltage active  (Active = 16)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_007",
+   "title": "Fuse blown",
+   "tags": [
+    "override",
+    "safety",
+    "io"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 3.19,
+   "entries": [
+    [
+     0.91,
+     "pass",
+     "cause fuse blown active  (Active = 32)"
+    ],
+    [
+     0.91,
+     "pass",
+     "A4 FuseState = BLOWN  (FuseState = 1)"
+    ]
+   ]
+  },
+  {
+   "id": "OVR_SAF_008",
+   "title": "Overtemperature critical: shutdown",
+   "tags": [
+    "override",
+    "safety"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 8.93,
+   "entries": [
+    [
+     0.99,
+     "pass",
+     "temperature signal follows  (Temp = 105)"
+    ],
+    [
+     2.31,
+     "pass",
+     "cause overtemperature active  (Active = 64)"
+    ],
+    [
+     2.31,
+     "pass",
+     "safety state SHUTDOWN  (State = 2)"
+    ]
+   ]
+  }
+ ]
+}

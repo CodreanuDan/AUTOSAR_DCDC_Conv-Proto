@@ -7,6 +7,7 @@ from ui.bzd_tab import BzdTab
 from core.uds_client import UdsClient
 from ui.coding_tab import CodingTab
 from ui.panel_tab import PanelTab
+from ui.tests_tab import TestsTab
 
 class MainWindow(QtWidgets.QMainWindow):
     uds_tx = QtCore.pyqtSignal(bytes)      # TX frames sent by worker threads -> hex console
@@ -604,6 +605,10 @@ class MainWindow(QtWidgets.QMainWindow):
         # --- TAB G: CPTOOL ---
         self.coding_tab = CodingTab(self.config, self.uds)
         self.main_tabs.addTab(self.coding_tab, "Coding")
+        
+        # --- TAB H: Test Automation ---
+        self.tests_tab = TestsTab(self.config, self.uds, self.panel_tab)
+        self.main_tabs.addTab(self.tests_tab, "Tests")
 
         ############################################################################################################################
         self.rebuild_plots()
