@@ -180,8 +180,9 @@ static void Dcm_Cb_Write_SensorOvr(const uint8_t *d)  { Rte_Call_SensorOverride_
 /* ---------------------------------------- */
 
 /**
- * @brief Session gate for DIDs. The DIDs that control the converter stay available in the default
- *        session; every other DID (coding, ident, raw PWM, cyclic configuration ...) needs the extended session.
+ * @brief Session gate for WRITE access (2E). The DIDs that control the converter stay writable in the default
+ *        session; every other DID (coding, raw PWM, cyclic configuration, sensor override ...) needs the extended
+ *        session. Reading (22) is allowed in every session.
  */
 static bool Dcm_DidAllowedInSession(uint16_t did)
 {
@@ -440,13 +441,6 @@ static void Dcm_Dsp_ReadDataByIdentifier(const uint8_t *req_ptr)
         if (s_dcm_did_table[i].did == requested_did)
         {
             uint8_t resp_payload[8];
-
-			/* Check active diagnostic session */
-			if (!Dcm_DidAllowedInSession(requested_did))
-			{
-				Dcm_SendNegativeResponse(UDS_SID_READ_DATA_BY_ID, UDS_NRC_SERVICE_NOT_SUPP_IN_SES);
-				return;
-			}
 
             /* Echo back requested DID in response header bytes 0 and 1 */
             resp_payload[0] = req_ptr[1];

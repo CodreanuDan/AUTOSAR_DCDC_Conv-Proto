@@ -1,0 +1,93 @@
+{
+ "project": "DCDC_AnalyzerPro_DiagnosticDebug_Cfg3",
+ "started": 1795883135.8404016,
+ "summary": {
+  "PASS": 1,
+  "FAIL": 0,
+  "ERROR": 2,
+  "SKIP": 0,
+  "ABORTED": 0
+ },
+ "tests": [
+  {
+   "id": "DIAG_005",
+   "title": "ECU reset returns to the default session",
+   "tags": [
+    "uds",
+    "session",
+    "slow"
+   ],
+   "req": "",
+   "status": "ERROR",
+   "duration": 4.11,
+   "entries": [
+    [
+     0.79,
+     "pass",
+     "extended before reset  (expected 3, got 3)"
+    ],
+    [
+     0.79,
+     "step",
+     "11 02"
+    ],
+    [
+     3.62,
+     "error",
+     "UdsNegative: NRC 0x7F Service Not Supported In Active Session (service 0x22)"
+    ],
+    [
+     3.62,
+     "trace",
+     "Traceback (most recent call last):\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\test_framework.py\", line 151, in run\n    case.fn(ctx)\n    ~~~~~~~^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\tests\\tc_diag.py\", line 67, in diag_005\n    t.expect_eq(u.read_did(0x0130, 1)[0], 4, \"reset cause = UDS key off/on\")\n                ~~~~~~~~~~^^^^^^^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 139, in read_did\n    pkt = self.request(req, match=lambda p: p[1] == req[1] and p[2] == req[2])\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 104, in request\n    return self._request(payload, timeout, match)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 127, in _request\n    raise UdsNegative(sid, pkt[2], self._nrc.get(f\"0x{pkt[2]:02X}\", \"\"))\ncore.uds_client.UdsNegative: NRC 0x7F Service Not Supported In Active Session (service 0x22)\n"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_007",
+   "title": "Hard reset 11 01: default session, cause 5, relays off, setpoint from NvM",
+   "tags": [
+    "uds",
+    "reset",
+    "slow"
+   ],
+   "req": "",
+   "status": "ERROR",
+   "duration": 4.08,
+   "entries": [
+    [
+     0.71,
+     "step",
+     "11 01"
+    ],
+    [
+     3.54,
+     "error",
+     "UdsNegative: NRC 0x7F Service Not Supported In Active Session (service 0x22)"
+    ],
+    [
+     3.54,
+     "trace",
+     "Traceback (most recent call last):\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\test_framework.py\", line 151, in run\n    case.fn(ctx)\n    ~~~~~~~^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\tests\\tc_diag.py\", line 91, in diag_007\n    t.expect_eq(u.read_did(0x0130, 1)[0], 5, \"reset cause = UDS hard reset\")\n                ~~~~~~~~~~^^^^^^^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 139, in read_did\n    pkt = self.request(req, match=lambda p: p[1] == req[1] and p[2] == req[2])\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 104, in request\n    return self._request(payload, timeout, match)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 127, in _request\n    raise UdsNegative(sid, pkt[2], self._nrc.get(f\"0x{pkt[2]:02X}\", \"\"))\ncore.uds_client.UdsNegative: NRC 0x7F Service Not Supported In Active Session (service 0x22)\n"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_008",
+   "title": "11 xx with unsupported sub-function is rejected",
+   "tags": [
+    "uds"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 1.69,
+   "entries": [
+    [
+     0.73,
+     "pass",
+     "11 03 -> NRC 0x12  (expected NRC 0x12, got 0x12)"
+    ]
+   ]
+  }
+ ]
+}
