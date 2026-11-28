@@ -1,0 +1,98 @@
+{
+ "project": "DCDC_AnalyzerPro_DiagnosticDebug_Cfg3",
+ "started": 1795881385.3209925,
+ "summary": {
+  "PASS": 0,
+  "FAIL": 0,
+  "ERROR": 3,
+  "SKIP": 0,
+  "ABORTED": 0
+ },
+ "tests": [
+  {
+   "id": "DIAG_005",
+   "title": "ECU reset returns to the default session",
+   "tags": [
+    "uds",
+    "session",
+    "slow"
+   ],
+   "req": "",
+   "status": "ERROR",
+   "duration": 12.69,
+   "entries": [
+    [
+     0.87,
+     "pass",
+     "extended before reset  (expected 3, got 3)"
+    ],
+    [
+     0.87,
+     "step",
+     "11 02"
+    ],
+    [
+     12.51,
+     "error",
+     "UdsTimeout: no frame 0xA4 within 10.0 s"
+    ],
+    [
+     12.51,
+     "trace",
+     "Traceback (most recent call last):\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\test_framework.py\", line 151, in run\n    case.fn(ctx)\n    ~~~~~~~^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\tests\\tc_diag.py\", line 65, in diag_005\n    u.wait_after_reset()\n    ~~~~~~~~~~~~~~~~~~^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 283, in wait_after_reset\n    self.wait_frame(A4_HEADER, t_reset + min_wait * 0.9, timeout)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 263, in wait_frame\n    raise UdsTimeout(f\"no frame 0x{header:02X} within {timeout:.1f} s\")\ncore.uds_client.UdsTimeout: no frame 0xA4 within 10.0 s\n"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_007",
+   "title": "Hard reset 11 01: default session, cause 5, relays off, setpoint from NvM",
+   "tags": [
+    "uds",
+    "reset",
+    "slow"
+   ],
+   "req": "",
+   "status": "ERROR",
+   "duration": 14.58,
+   "entries": [
+    [
+     2.13,
+     "step",
+     "11 01"
+    ],
+    [
+     13.76,
+     "error",
+     "UdsTimeout: no frame 0xA4 within 10.0 s"
+    ],
+    [
+     13.76,
+     "trace",
+     "Traceback (most recent call last):\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\test_framework.py\", line 151, in run\n    case.fn(ctx)\n    ~~~~~~~^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\tests\\tc_diag.py\", line 89, in diag_007\n    u.wait_after_reset()\n    ~~~~~~~~~~~~~~~~~~^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 283, in wait_after_reset\n    self.wait_frame(A4_HEADER, t_reset + min_wait * 0.9, timeout)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\uds_client.py\", line 263, in wait_frame\n    raise UdsTimeout(f\"no frame 0x{header:02X} within {timeout:.1f} s\")\ncore.uds_client.UdsTimeout: no frame 0xA4 within 10.0 s\n"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_008",
+   "title": "11 xx with unsupported sub-function is rejected",
+   "tags": [
+    "uds"
+   ],
+   "req": "",
+   "status": "ERROR",
+   "duration": 3.06,
+   "entries": [
+    [
+     2.17,
+     "error",
+     "TypeError: Context.expect_nrc() missing 1 required positional argument: 'what'"
+    ],
+    [
+     2.17,
+     "trace",
+     "Traceback (most recent call last):\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\core\\test_framework.py\", line 151, in run\n    case.fn(ctx)\n    ~~~~~~~^^^^^\n  File \"d:\\DC-DC_Converter_SiL\\Playground\\Playground_Python\\CANoe Pro\\tests\\tc_diag.py\", line 99, in diag_008\n    t.expect_nrc(lambda: t.ecu.uds.request(bytes([0x11, 0x03])), 0x12)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Context.expect_nrc() missing 1 required positional argument: 'what'\n"
+    ]
+   ]
+  }
+ ]
+}

@@ -208,9 +208,12 @@ class UdsClient:
         self.routine_stop(rid)
         raise UdsTimeout(f"routine 0x{rid:04X} did not finish in {timeout:.0f} s")
 
-    def ecu_reset(self):
-        """11 02 (hard reset). Returns when the ECU confirmed with 51 02."""
-        self.request(bytes([0x11, 0x02]), timeout=1.5)
+    def ecu_reset(self, kind=0x02):
+        """11 01 = hard reset (KL30 lost, no NvM save), 11 02 = key off/on (NvM saved). Returns on 51 xx."""
+        self.request(bytes([0x11, kind]), timeout=1.5)
+
+    def hard_reset(self):
+        self.ecu_reset(0x01)
 
     def read_dtcs(self, first_frame_timeout=1.0, silence=0.25):
         """19 02 FF. Returns {code_text: status}; code_text like '0x1A0173'. Raises UdsTimeout if the ECU is silent."""

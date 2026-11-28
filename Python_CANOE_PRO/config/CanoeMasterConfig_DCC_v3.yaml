@@ -198,6 +198,7 @@ Read_DID_Table:
   - { name: "FanModeDefault",   did: "0209" }
   - { name: "RetryLimit",       did: "020A" }
   - { name: "PwmFreqCoded",     did: "020B" }
+  - { name: "LastResetCause",   did: "0130" }
 
 # 4. DTC Table (Diagnostic Trouble Codes) --> Fault Memory (0xA5-Diag Frame / SID 0x19)
 DTC_Table:

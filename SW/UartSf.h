@@ -12,6 +12,7 @@
 #include <avr/interrupt.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <util/delay.h>
 
 /* Project specific libs */
 #include "StdTypes.h"
@@ -124,6 +125,8 @@ uint8_t Uart_GetRxPeekIndex(uint8_t offset);
  */
 uint8_t Uart_GetRxBufferByte(uint8_t index);
 
+/** Blocks until every queued byte has left the UART (used right before an ECU reset). Main loop only. */
+void Uart_FlushTx(void);
 
 /************* END OF FUCTION PROTOTYPES ************/
 

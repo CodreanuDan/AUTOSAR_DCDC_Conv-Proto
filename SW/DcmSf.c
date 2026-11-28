@@ -172,6 +172,9 @@ static Dcm_NegativeResponseCodeType Dcm_CondCheck_SafeReset(void)
 static void Dcm_Cb_Read_ActiveSession(uint8_t *d) { d[0] = (uint8_t)s_current_session; } /* READ Diag Service: RDID 0x22*/
 /* ---------------------------------------- */
 
+static void Dcm_Cb_Read_ResetCause(uint8_t *d) { d[0] = (uint8_t)EcuM_GetResetCause(); } /* READ Diag Service: RDID 0x22*/
+/* ---------------------------------------- */
+
 static void Dcm_Cb_Read_SensorOvr(uint8_t *data_out) { data_out[0] = Rte_Read_SensorOverrideMask(); } /* READ Diag Service: RDID 0x22*/
 static void Dcm_Cb_Write_SensorOvr(const uint8_t *d)  { Rte_Call_SensorOverride_SetMask(d[0]); } /* WRITE Diag Service: WDID 0x2E */
 /* ---------------------------------------- */
@@ -229,6 +232,7 @@ static const Dcm_DidConfigType s_dcm_did_table[] = {
 	{ 0x012BU, 1U,  DID_DATA_UINT8,  DID_WRITE_ONLY, NULL,                		  Dcm_Cb_Write_SafeReset,      NULL, 			   Dcm_CondCheck_SafeReset},
 
 	{ 0x012CU, 1U,  DID_DATA_UINT8,  DID_READ_WRITE, Dcm_Cb_Read_SensorOvr,       Dcm_Cb_Write_SensorOvr,      NULL,               NULL},
+	{ 0x0130U, 1U,  DID_DATA_UINT8,  DID_READ_ONLY, Dcm_Cb_Read_ResetCause,       NULL,                        NULL,               NULL},
 
 	/* Standard DIDs */
 	{ DCM_DID_ACTIVE_SESSION, 1U, DID_DATA_UINT8, DID_READ_ONLY, Dcm_Cb_Read_ActiveSession, NULL,             NULL,               NULL}
@@ -358,7 +362,7 @@ static void Dcm_Dsp_EcuReset(const uint8_t *req_ptr)
 {
     uint8_t reset_type = req_ptr[1];
 
-    if (reset_type == 0x02U) /* Soft Reset */
+    if ((reset_type == 0x01U) || (reset_type == 0x02U)) /* Hard &  Soft Reset */
     {
         /* Send positive response first before triggering state transition */
         Dcm_SendPositiveResponse(UDS_SID_ECU_RESET, &reset_type, 1U);

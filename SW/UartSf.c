@@ -241,6 +241,13 @@ static void Uart_TX_ISR_Routine(void)
     }
 }
 
+void Uart_FlushTx(void)
+{
+    while (s_tx_head != s_tx_tail) {}                  /* ring buffer drained by the UDRE interrupt */
+    while ((UCSR0A & (1 << UDRE0)) == 0U) {}           /* data register empty */
+    _delay_us(400);                                    /* last byte still in the shift register */
+}
+
 /************* END OF FUCTION DEFINITIONS ************/
 
 /******************* START OF ISR ********************/

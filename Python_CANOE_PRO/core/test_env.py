@@ -132,6 +132,7 @@ class Ecu:
         self.uds.ensure_kl15()
         self.recover()
         self.set_setpoint(12)
+        self.relay("in", True); self.relay("out", True)   # known baseline: reset leaves the relays OFF
 
     def recover(self, timeout=6.0):
         """Releases the override, resets a safety shutdown and waits for the safety state OK. Never raises."""

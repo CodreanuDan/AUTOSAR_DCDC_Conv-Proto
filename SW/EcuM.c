@@ -32,6 +32,15 @@
  *            START OF VARIABLE DEFINITIONS
  *******************************************************/
 
+/* 1 = hard reset also saves NvM; 0 = like losing KL30 (setpoint/PID mode/DTC status of this power cycle not stored).
+ * Coding data is always stored when written. */
+#define ECUM_HARD_RESET_SAVES_NVM   0
+
+#define ECUM_RESET_MAGIC   0xA5U
+static volatile uint8_t s_nv_reset_magic __attribute__((section(".noinit")));
+static volatile uint8_t s_nv_reset_type  __attribute__((section(".noinit")));
+static EcuM_ResetCauseType s_reset_cause = ECUM_RESETCAUSE_POWER_ON;
+
 /* 1 = real hardware deployment: true MCU Power-down sleep, wakes only via
  *     the KL15 pin edge (PCINT2) or a hardware reset - cannot be woken by
  *     a diagnostic command, matching a real node with no dedicated bus-wake
@@ -53,6 +62,24 @@ static uint32_t s_ecum_linger_start_tick = 0UL;
  *             START OF FUNCTION DEFINITIONS
  *******************************************************/
 
+static void EcuM_EvaluateResetCause(void)
+{
+    uint8_t mcusr = MCUSR;
+    MCUSR = 0U;          /* otherwise WDE stays forced after a watchdog reset */
+    wdt_disable();       /* re-armed in EcuM_Init step 7 */
+
+    if ((s_nv_reset_magic == ECUM_RESET_MAGIC) && ((mcusr == 0U) || ((mcusr & (1U << WDRF)) != 0U)))
+        s_reset_cause = (s_nv_reset_type == (uint8_t)ECUM_RESET_HARD) ? ECUM_RESETCAUSE_UDS_HARD : ECUM_RESETCAUSE_UDS_KEY_OFF_ON;
+    else if ((mcusr & (1U << WDRF)) != 0U)  s_reset_cause = ECUM_RESETCAUSE_WATCHDOG;
+    else if ((mcusr & (1U << BORF)) != 0U)  s_reset_cause = ECUM_RESETCAUSE_BROWN_OUT;
+    else if ((mcusr & (1U << EXTRF)) != 0U) s_reset_cause = ECUM_RESETCAUSE_EXTERNAL;
+    else                                    s_reset_cause = ECUM_RESETCAUSE_POWER_ON;
+
+    s_nv_reset_magic = 0U;
+}
+
+EcuM_ResetCauseType EcuM_GetResetCause(void) { return s_reset_cause; }
+
 /**
  * Function name: EcuM_Init
  * @brief Executes startup sequence: initializes MCAL drivers, NvM, BSW, and RTE.
@@ -61,43 +88,46 @@ static uint32_t s_ecum_linger_start_tick = 0UL;
  */
 void EcuM_Init(void)
 {
-    /* 1. Initialize Microcontroller Ports */
+    /* 1. Check if an active reset cause is active*/
+	EcuM_EvaluateResetCause();
+
+    /* 2. Initialize Microcontroller Ports */
     Port_Init();
 
-	/* 2. KL15 Manager */
+	/* 3. KL15 Manager */
 	Dio_Kl15_InterruptInit();
 	IoHwAb_Kl15_Init();
 	bool kl15_initial = (Dio_ReadChannel(DIO_CHANNEL_KL15_IN) == STD_HIGH);
 
-    /* 3. Initialize Diagnostic Event Manager */
+    /* 4. Initialize Diagnostic Event Manager */
     Dem_Init();
 
-    /* 4. Initialize Non-Volatile Memory & Restore Persistent Configurations */
+    /* 5. Initialize Non-Volatile Memory & Restore Persistent Configurations */
     NvM_Init();
     NvM_ReadAll();
 	ParamHdl_Init();      /* after NvM: coding defaults to RTE (RecoveryMode, FanMode) */
 
-    /* 5. Initialize Communication and Diagnostic Modules */
+    /* 6. Initialize Communication and Diagnostic Modules */
     Uart_Init(DEFAULT_BAUD_RATE);
     Dcm_Init();
 
-    /* 6. Initialize Hardware Timers and Drivers */
+    /* 7. Initialize Hardware Timers and Drivers */
     Adc_Init();
     Timer0_TickInit();
     Timer1_Pwm_Init(Rte_Read_TargetFrequency()); /* Default initial PWM frequency: 100Hz */
 	Timer2_Pwm_Init(); 							 /* Fan Control nitial PWM frequency: 244Hz */
 
-    /* 7. Initialize Watchdog Timer (2 seconds timeout) */
+    /* 8. Initialize Watchdog Timer (2 seconds timeout) */
     Wdg_Init(WDTO_2S);
 
-	/* 8. Initialize I2C Peripheral (and its dependecies: SHT21)  */
+	/* 9. Initialize I2C Peripheral (and its dependecies: SHT21)  */
 	I2c_Init();
 	Sht21_Init();
 
-    /* 9. Enable Global Interrupts */
+    /* 10. Enable Global Interrupts */
     sei();
 
-    /* 10. Transition to RUN state */
+    /* 11. Transition to RUN state */
 	if (kl15_initial == true)
 	{
 		s_ecum_state = ECUM_STATE_RUN;
@@ -157,14 +187,22 @@ void EcuM_MainFunction(void)
             Dio_WriteChannel(DIO_CHANNEL_RELAY_IN, STD_LOW);
             Dio_WriteChannel(DIO_CHANNEL_RELAY_OUT, STD_LOW);
 
-            /* 3. Save all persistent calibrations and fault memories to EEPROM via NvM */
-            NvM_WriteAll();
+		#if (ECUM_HARD_RESET_SAVES_NVM == 0)
+			if (s_ecum_reset_req != ECUM_RESET_HARD)
+		#endif
+			{
+				/* 3. Save all persistent calibrations and fault memories to EEPROM via NvM */
+				NvM_WriteAll();
+			}
 
             /* 4. Perform hardware reset if requested via UDS 0x11 */
-            if (s_ecum_reset_req == ECUM_RESET_SOFT)
-            {
-                Wdg_PerformReset();
-            }
+			if (s_ecum_reset_req != ECUM_RESET_NONE)
+			{
+				s_nv_reset_type  = (uint8_t)s_ecum_reset_req;
+				s_nv_reset_magic = ECUM_RESET_MAGIC;
+				Uart_FlushTx();          /* let 51 xx leave the UART */
+				Wdg_PerformReset();
+			}
 			
 			/* 5. Perform KL15 off cycle if requested via UDS KL15 Emulation or real KL15 */
 			else if (s_ecum_sleep_req == true)

@@ -10,6 +10,7 @@
 /* Core libs */
 #include <stdint.h>
 #include <stdbool.h>
+#include <avr/wdt.h>
 
 /* Project specific libs */
 #include "StdTypes.h"
@@ -39,9 +40,20 @@ typedef enum {
  */
 typedef enum {
     ECUM_RESET_NONE,
-    ECUM_RESET_SOFT,        /* Triggered via UDS 0x11 service */
-    ECUM_RESET_HARD         /* Triggered via hardware watchdog */
+    ECUM_RESET_SOFT,   /* UDS 11 02 key off/on: ordered shutdown, NvM saved, then reset */
+    ECUM_RESET_HARD    /* UDS 11 01 hard reset: like losing KL30, NO NvM save */
 } EcuM_ResetType;
+
+typedef enum {
+    ECUM_RESETCAUSE_POWER_ON = 0,
+    ECUM_RESETCAUSE_EXTERNAL = 1,
+    ECUM_RESETCAUSE_BROWN_OUT = 2,
+    ECUM_RESETCAUSE_WATCHDOG = 3,        /* not requested by the application = fault */
+    ECUM_RESETCAUSE_UDS_KEY_OFF_ON = 4,  /* 11 02 */
+    ECUM_RESETCAUSE_UDS_HARD = 5         /* 11 01 */
+} EcuM_ResetCauseType;
+
+EcuM_ResetCauseType EcuM_GetResetCause(void);
 
 /*******************************************************
  *             START OF FUNCTION PROTOTYPES

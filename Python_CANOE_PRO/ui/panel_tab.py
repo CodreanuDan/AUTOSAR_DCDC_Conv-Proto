@@ -133,7 +133,8 @@ class PanelTab(QtWidgets.QWidget):
         grid.addWidget(self._btn("Extended session  10 03", lambda: self._do("Session extended", lambda: self.uds.extended_session() and "50 03")), 0, 1)
         grid.addWidget(self._btn("KL15 ON", lambda: self._write("KL15 on", DID_KL15, 1), "2E 01 27 01"), 1, 0)
         grid.addWidget(self._btn("KL15 OFF", lambda: self._write("KL15 off", DID_KL15, 0), "2E 01 27 00 - the ECU goes to sleep after its grace time"), 1, 1)
-        grid.addWidget(self._btn("ECU reset  11 02", self._reset), 2, 0, 1, 2)
+        grid.addWidget(self._btn("ECU reset  11 02", lambda: self._reset(0x02)), 2, 0)
+        grid.addWidget(self._btn("Hard reset  11 01", lambda: self._reset(0x01)), 2, 1)
         left.addWidget(g)
 
         # ---- relays
@@ -455,11 +456,11 @@ class PanelTab(QtWidgets.QWidget):
             return ", ".join(res) or "nothing was running"
         self._do("Stop routine", go)
 
-    def _reset(self):
-        a = QtWidgets.QMessageBox.question(self, "ECU reset", "Reset the ECU now (11 02)?")
+    def _reset(self, kind=0x02):
+        a = QtWidgets.QMessageBox.question(self, "ECU reset", f"Reset the ECU now (11 {kind:02X})?")
         if a == QtWidgets.QMessageBox.Yes:
             def go():
-                self.uds.ecu_reset()
+                self.uds.ecu_reset(kind)
                 self.log_line.emit("info", "Reset confirmed, waiting for the ECU ...")
                 self.uds.wait_after_reset()
                 return "ECU is back"

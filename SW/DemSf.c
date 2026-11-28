@@ -11,6 +11,8 @@
 #include "Rte.h"
 #include "CoolingEvents.h"
 #include "SafetyEvents.h"
+#include "StimSf.h"
+
 /*******************************************************
  *            START OF VARIABLE DEFINITIONS
  *******************************************************/
@@ -89,6 +91,7 @@ uint8_t DemSf_Monitor_ElectricalFaults(uint8_t param, uint8_t mode)
     /* Read ADC raw buffer data and populate local buffer */
     uint16_t raw_adc_buffer[ADC_NUM_CHANNELS];
     Adc_ReadGroup(raw_adc_buffer);
+	raw_adc_buffer[param] = Stim_ApplyAdc(param, raw_adc_buffer[param]);
 
     if (mode == SHORT_TO_GND)
     {

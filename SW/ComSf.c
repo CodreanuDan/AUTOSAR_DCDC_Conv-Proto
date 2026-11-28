@@ -19,6 +19,7 @@
 #include "DioSf.h"
 #include "EcuM.h"
 #include "DcmSf.h"
+#include "StimSf.h"
 
 /*******************************************************
  *            START OF VARIABLE DEFINITIONS
@@ -256,7 +257,8 @@ void Com_Send_DiagFrame_ConvMonitorData(void)
 	/* Send Adc Conv Data */
     for (i = 0U; i < ADC_NUM_CHANNELS; i++)
     {
-        uint16_t val = raw_adc_buffer[i];
+        //uint16_t val = raw_adc_buffer[i];
+		uint16_t val = Stim_ApplyAdc(i, raw_adc_buffer[i]);   /* 0xAA shows what the ECU really uses */
         uint8_t low_byte = (uint8_t)(val & 0xFFU);
         uint8_t high_byte = (uint8_t)((val >> 8U) & 0xFFU);
         
@@ -464,11 +466,7 @@ void Com_Send_DiagFrame_ActuatorInfo(void)
 	Uart_TxByte(ovr_mask);
 	checksum += ovr_mask;
 
-	/* 8. Padding (1 byte) */
-	Uart_TxByte(0x00U);
-	checksum += 0x00U;
-    
-    /* 9. Alive Counter, Checksum, and Terminator */
+    /* 8. Alive Counter, Checksum, and Terminator */
     Uart_TxByte(s_alive_counter_DiagFrame_Act); 
     checksum += s_alive_counter_DiagFrame_Act;
     
