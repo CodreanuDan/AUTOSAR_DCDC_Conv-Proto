@@ -369,7 +369,7 @@ static void Dcm_Dsp_EcuReset(const uint8_t *req_ptr)
         Dcm_SendPositiveResponse(UDS_SID_ECU_RESET, &reset_type, 1U);
 
         /* Set flag or notify EcuM to transition into SHUTDOWN/RESET state */
-        EcuM_SetResetRequest(ECUM_RESET_SOFT);
+        EcuM_SetResetRequest((reset_type == 0x01U) ? ECUM_RESET_HARD : ECUM_RESET_SOFT);
     }
     else
     {

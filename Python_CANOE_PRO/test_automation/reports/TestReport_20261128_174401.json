@@ -1,0 +1,103 @@
+{
+ "project": "DCDC_AnalyzerPro_DiagnosticDebug_Cfg3",
+ "started": 1795884241.795983,
+ "summary": {
+  "PASS": 3,
+  "FAIL": 0,
+  "ERROR": 0,
+  "SKIP": 0,
+  "ABORTED": 0
+ },
+ "tests": [
+  {
+   "id": "DIAG_005",
+   "title": "ECU reset returns to the default session",
+   "tags": [
+    "uds",
+    "session",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 4.29,
+   "entries": [
+    [
+     0.91,
+     "pass",
+     "extended before reset  (expected 3, got 3)"
+    ],
+    [
+     0.91,
+     "step",
+     "11 02"
+    ],
+    [
+     3.61,
+     "pass",
+     "reset cause = UDS key off/on  (expected 4, got 4)"
+    ],
+    [
+     3.69,
+     "pass",
+     "default session after reset  (expected 1, got 1)"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_007",
+   "title": "Hard reset 11 01: default session, cause 5, relays off",
+   "tags": [
+    "uds",
+    "reset",
+    "slow"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 4.51,
+   "entries": [
+    [
+     0.97,
+     "step",
+     "11 01"
+    ],
+    [
+     3.76,
+     "pass",
+     "default session after hard reset  (expected 1, got 1)"
+    ],
+    [
+     3.84,
+     "pass",
+     "reset cause = UDS hard reset  (expected 5, got 5)"
+    ],
+    [
+     3.84,
+     "pass",
+     "relay in off after reset  (expected 0, got 0.0)"
+    ],
+    [
+     3.84,
+     "pass",
+     "relay out off after reset  (expected 0, got 0.0)"
+    ]
+   ]
+  },
+  {
+   "id": "DIAG_008",
+   "title": "11 xx with unsupported sub-function is rejected",
+   "tags": [
+    "uds"
+   ],
+   "req": "",
+   "status": "PASS",
+   "duration": 1.91,
+   "entries": [
+    [
+     0.9,
+     "pass",
+     "11 03 -> NRC 0x12  (expected NRC 0x12, got 0x12)"
+    ]
+   ]
+  }
+ ]
+}
