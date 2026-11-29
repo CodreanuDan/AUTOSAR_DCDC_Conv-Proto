@@ -31,6 +31,7 @@ class Ecu:
         self.dtc_names = {}
         for k, v in (config.get("dtc_table") or {}).items():
             self.dtc_names[k if isinstance(k, str) else f"0x{k:06X}"] = v
+        self.keep_kl15_off = False       # a test sets this when it wants to end with KL15 off
 
     # ------------------------------------------------------------------ signals
     def sig(self, name, max_age=1.0):
@@ -140,7 +141,8 @@ class Ecu:
             self.stim.stop(release=False)
             if self.uds.read_session() != 0x01:
                 self.default_session()            # 10 01 also releases the override in the ECU
-            self.write(DID_KL15, 1)
+            if not self.keep_kl15_off:
+                self.write(DID_KL15, 1)
         except UdsError as e:
             self.log(f"recover: {e}")
         end = time.monotonic() + timeout

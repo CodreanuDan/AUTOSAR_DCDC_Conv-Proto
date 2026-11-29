@@ -148,6 +148,7 @@ class Runner:
             ctx = Context(self.ecu, res, self.limits)
             try:
                 #self.ecu.prepare()
+                self.ecu.keep_kl15_off = False
                 case.fn(ctx)
             except StopTest:
                 pass
