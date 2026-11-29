@@ -129,7 +129,7 @@ class Ecu:
         """Known start state: default session, KL15 on, no override, no safety latch, setpoint 12 V, PID on."""
         self.stim.stop(release=False)
         self.default_session()
-        self.uds.ensure_kl15()
+        self.uds.ensure_kl15_ON()
         self.recover()
         self.set_setpoint(12)
         self.relay("in", True); self.relay("out", True)   # known baseline: reset leaves the relays OFF

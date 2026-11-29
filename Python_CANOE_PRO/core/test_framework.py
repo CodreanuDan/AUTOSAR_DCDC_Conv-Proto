@@ -147,7 +147,7 @@ class Runner:
             t0 = time.monotonic()
             ctx = Context(self.ecu, res, self.limits)
             try:
-                self.ecu.prepare()
+                #self.ecu.prepare()
                 case.fn(ctx)
             except StopTest:
                 pass

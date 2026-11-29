@@ -243,9 +243,9 @@ BZD_Table:
 - {group: "Status", name: "Coding status",         did: "F1F0", size: 1, fmt: "codstat", ro: true}
 - {group: "Coding", name: "Setpoint min",          did: "0200", size: 1, fmt: "u8",  unit: "V",    min: 1,   max: 30}
 - {group: "Coding", name: "Setpoint max",          did: "0201", size: 1, fmt: "u8",  unit: "V",    min: 5,   max: 35}
-- {group: "Coding", name: "Iin shutdown",          did: "0202", size: 1, fmt: "u8",  scale: 0.1, unit: "A", min: 2.0, max: 10.0}
-- {group: "Coding", name: "Iout DTC limit",        did: "0203", size: 1, fmt: "u8",  scale: 0.1, unit: "A", min: 2.0, max: 10.0}
-- {group: "Coding", name: "Vin overvoltage DTC",   did: "0204", size: 1, fmt: "u8",  unit: "V",    min: 12,  max: 20}
+- {group: "Coding", name: "Iin shutdown",          did: "0202", size: 1, fmt: "u8",  scale: 0.1, unit: "A", min: 2.0, max: 20.0}
+- {group: "Coding", name: "Iout DTC limit",        did: "0203", size: 1, fmt: "u8",  scale: 0.1, unit: "A", min: 2.0, max: 20.0}
+- {group: "Coding", name: "Vin overvoltage DTC",   did: "0204", size: 1, fmt: "u8",  unit: "V",    min: 12,  max: 28}
 - {group: "Coding", name: "Vin shutdown",          did: "0205", size: 1, fmt: "u8",  unit: "V",    min: 18,  max: 30}
 - {group: "Coding", name: "Vin undervoltage DTC",  did: "0206", size: 1, fmt: "u8",  unit: "V",    min: 5,   max: 12}
 - {group: "Coding", name: "Overtemp critical",     did: "0207", size: 1, fmt: "u8",  unit: "degC", min: 60,  max: 125}

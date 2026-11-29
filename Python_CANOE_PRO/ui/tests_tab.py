@@ -56,17 +56,38 @@ class TestsTab(QtWidgets.QWidget):
     def _build_ui(self):
         root = QtWidgets.QVBoxLayout(self)
         top = QtWidgets.QHBoxLayout()
+        #---------------------------------------------------------------------------------------------------------------------
         self.btn_run = self._btn("Run selected", self.run_selected, "Runs the ticked tests one after the other")
+        #---------------------------------------------------------------------------------------------------------------------
         self.btn_abort = self._btn("Abort", self.abort, "Stops after the running test")
         self.btn_abort.setEnabled(False)
+        #---------------------------------------------------------------------------------------------------------------------
         self.btn_all = self._btn("Select all", lambda: self._tick_all(True))
+        #---------------------------------------------------------------------------------------------------------------------
         self.btn_none = self._btn("Select none", lambda: self._tick_all(False))
+        #---------------------------------------------------------------------------------------------------------------------
         self.btn_failed = self._btn("Select failed", self._tick_failed)
+        #---------------------------------------------------------------------------------------------------------------------
         self.btn_reload = self._btn("Reload tests", self.reload_tests, "Re-imports tests/*.py (after editing a test)")
+        #---------------------------------------------------------------------------------------------------------------------
         self.btn_report = self._btn("Open report", self.open_report)
         self.btn_report.setEnabled(False)
+        #---------------------------------------------------------------------------------------------------------------------
         self.btn_folder = self._btn("Reports folder", self.open_folder)
-        for b in (self.btn_run, self.btn_abort, self.btn_all, self.btn_none, self.btn_failed, self.btn_reload):
+        #---------------------------------------------------------------------------------------------------------------------
+        self.chk_save = QtWidgets.QCheckBox("SAVE REPORT")
+        self.chk_save.setChecked(False)                      # True = save by default
+        self.chk_save.setToolTip("Checked: an HTML + JSON report is written after the run")
+        self.chk_save.setStyleSheet(
+            "QCheckBox { color: #ffb300; font-weight: 900; font-size: 14px; spacing: 10px;"
+            "  padding: 6px 14px; border: 2px solid #ffb300; border-radius: 4px; background: #3a2f00; }"
+            "QCheckBox::indicator { width: 20px; height: 20px; border: 2px solid #ffb300; background: #1e1e1e; }"
+            "QCheckBox::indicator:checked { background: #ffb300; }"
+            "QCheckBox:checked { color: #111111; background: #ffb300; }"
+            "QCheckBox:checked::indicator { border: 2px solid #111111; background: #111111; }")
+        #---------------------------------------------------------------------------------------------------------------------
+        
+        for b in (self.btn_run, self.btn_abort, self.btn_all, self.btn_none, self.btn_failed, self.btn_reload, self.chk_save):
             top.addWidget(b)
         top.addStretch(1)
         top.addWidget(self.btn_report)
@@ -162,7 +183,7 @@ class TestsTab(QtWidgets.QWidget):
             self.table.insertRow(r)
             chk = QtWidgets.QTableWidgetItem()
             chk.setFlags(QtCore.Qt.ItemIsUserCheckable | QtCore.Qt.ItemIsEnabled)
-            chk.setCheckState(QtCore.Qt.Checked)
+            chk.setCheckState(QtCore.Qt.Unchecked)
             self.table.setItem(r, COL_RUN, chk)
             for col, text in ((COL_ID, c.id), (COL_TITLE, c.title), (COL_TAGS, ", ".join(c.tags))):
                 self.table.setItem(r, col, QtWidgets.QTableWidgetItem(text))
@@ -230,10 +251,10 @@ class TestsTab(QtWidgets.QWidget):
         except ValueError:
             self.lbl_sum.setText("limits: use key=value, e.g. vin_ov=16")
             return
-        f = self.uds.last_frame(0xA8)
-        if f is None or time.monotonic() - f[0] > 2.0:
-            self.lbl_sum.setText("no cyclic data from the ECU - connect first and switch cyclic data on")
-            return
+        # f = self.uds.last_frame(0xA8)
+        # if f is None or time.monotonic() - f[0] > 2.0:
+        #     self.lbl_sum.setText("no cyclic data from the ECU - connect first and switch cyclic data on")
+        #     return
         if self.panel is not None:
             self.panel.stim.stop(release=False)          # the panel must not stream a stimulus during the tests
         self.results.clear()
@@ -309,10 +330,16 @@ class TestsTab(QtWidgets.QWidget):
                              f"  -  {time.time() - self._t0:.0f} s")
         self._chip("PASSED" if ok else "FAILED", GREEN if ok else RED)
         try:
-            self._report = save(done, APP_DIR, self.config.get("project_name", ""), self._t0,
-                                {"Port": f"{self.config.get('com_port', '')} @ {self.config.get('baudrate', '')}"})
-            self.btn_report.setEnabled(True)
-            self.lbl_sum.setText(self.lbl_sum.text() + "  -  report saved")
+            if not self.chk_save.isChecked():
+                self.lbl_sum.setText(self.lbl_sum.text() + "  -  report not saved (SAVE REPORT is off)")
+                return
+            try:
+                self._report = save(done, APP_DIR, self.config.get("project_name", ""), self._t0,
+                                    {"Port": f"{self.config.get('com_port', '')} @ {self.config.get('baudrate', '')}"})
+                self.btn_report.setEnabled(True)
+                self.lbl_sum.setText(self.lbl_sum.text() + "  -  report saved")
+            except Exception as e:                            # noqa: BLE001
+                self.lbl_sum.setText(self.lbl_sum.text() + f"  -  report NOT saved: {e}")
         except Exception as e:                            # noqa: BLE001
             self.lbl_sum.setText(self.lbl_sum.text() + f"  -  report NOT saved: {e}")
 

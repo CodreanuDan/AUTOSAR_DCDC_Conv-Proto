@@ -1,0 +1,19 @@
+dataset_name: "DCDC001_V1_24V"
+values:
+  "F187": "DCDC001"
+  "F191": "DCDCHW1"
+  "F193": "1.0"
+  "SW version": "1.0.0"
+  "0200": 5                 # Setpoint min
+  "0201": 24                # Setpoint max
+  "0202": 20.0              # Iin shutdown
+  "0203": 12.0              # Iout DTC limit
+  "0204": 17                # Vin overvoltage DTC
+  "0205": 21                # Vin shutdown
+  "0206": 9                 # Vin undervoltage DTC
+  "0207": 100               # Overtemp critical
+  "0208": 0                 # Recovery mode default
+  "0209": 0                 # Fan mode default
+  "020A": 5                 # Retry limit
+  "020B": 100               # PWM frequency
+  "F1F0": 0                 # Coding status

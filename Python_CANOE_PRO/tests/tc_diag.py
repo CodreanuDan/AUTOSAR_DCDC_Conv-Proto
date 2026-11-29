@@ -2,19 +2,65 @@
 from core.test_framework import testcase
 from core.test_env import DID_PID_DISABLE, DID_SETPOINT
 from core.uds_client import UdsNegative
+from time import sleep
 
+#------------------------------------------------------------------------------<START>
+# *
+# *TC_ID: DcDc_SwTest_DIAG_001
+# *TC_Name: [DcDc][Diag][001]DcmSf_SesCtrl_Switch_Between_Default_and_Extended_Session
+# *TC_Function:
+# *
+#-------------------------------------------------------------------------------------
+#
+@testcase("001_DcDc_SwTest_DIAG_001",
+          "[DcDc][SW][Diag][001]DcmSf_SesCtrl_Switch_Between_Default_and_Extended_Session",
+          tags=["DIAG","UDS", "DcmSf","SessionCtrl"],
+          req="SW-DCM-001")
+#
+#-------------------------------------------------------------------------------------
+def DcDc_SwTest_DIAG_001_DcmSf_SesCtrl_Switch_Between_Default_and_Extended_Session(t):
+    
+    #---------------------------------------------------------------------------------
+    # OBJECT CREATION
+    uds = t.ecu.uds     # UdsClient: raw UDS (request, read_did, write_did, sessions, reset, routines)
+    ecu = t.ecu         # Ecu helper: signals, setpoint, relays, DTCs, override
+    #
+    #---------------------------------------------------------------------------------
+    
+    #---------------------------------------------------------------------------------
+    # TEST
+    t.step("PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init.")
+    uds.ensure_kl15_ON(timeout=5.0)
+    t.step("PreCond 2: Clear Fault Memory")
+    ecu.clear_dtcs()
+    t.step("PreCond 3: Check Fault Memory")
+    dtcs = ecu.dtcs()
+    t.expect_eq(len(dtcs), 0, "Fault Memory is Empty", detail=str(dtcs))
+    
+    t.step("STEP 1: Check Active Diagnositc Session, Expected Session: DEFAULT Session (0x01)")
+    t.expect_eq(uds.read_session(), 0x01, "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]")
+    t.expect_eq(t.ecu.wait_for("Session", lambda v: v == 1, 2.0), 1,
+                "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01")
+    
+    t.step("STEP 2: Switch to EXTENED Session, send diagnositic request 0x10 0x03")
+    uds.extended_session()
+    t.expect_eq(uds.read_session(), 0x03, "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x03]")
+    t.wait("Session", lambda v: v == 3, 2.0, 
+           "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x03")
+    
+    t.step("STEP 3: Switch to DEFAULT Session, send diagnositic request 0x10 0x01")
+    uds.default_session()
+    t.expect_eq(uds.read_session(), 0x01, "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]")
+    t.wait("Session", lambda v: v == 1, 2.0, 
+            "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01")
+    
+    t.step("PostCond 1: Turn KL.15 OFF, wait 10 sec. for BusSleep")
+    uds.ensure_kl15_OFF(timeout=10.0)
+    #
+    #---------------------------------------------------------------------------------
+#
+#--------------------------------------------------------------------------------<END>
 
-@testcase("DIAG_001", "Session switching 10 01 / 10 03", tags=["uds", "session"])
-def diag_001(t):
-    u = t.ecu.uds
-    t.step("10 03 -> extended")
-    u.extended_session()
-    t.expect_eq(u.read_session(), 0x03, "F186 after 10 03")
-    t.expect_eq(t.ecu.wait_for("Session", lambda v: v == 3, 2.0), 3, "safety frame shows session 3")
-    t.step("10 01 -> default")
-    u.default_session()
-    t.expect_eq(u.read_session(), 0x01, "F186 after 10 01")
-    t.wait("Session", lambda v: v == 1, 2.0, "safety frame shows session 1")
 
 
 @testcase("DIAG_002", "Unsupported session sub-function", tags=["uds", "session"])
@@ -57,7 +103,7 @@ def diag_004(t):
 
 @testcase("DIAG_005", "ECU reset returns to the default session", tags=["uds", "session", "slow"])
 def diag_005(t):
-    u = t.ecu.uds
+    u = t.ecu
     u.extended_session()
     t.expect_eq(u.read_session(), 0x03, "extended before reset")
     t.step("11 02")

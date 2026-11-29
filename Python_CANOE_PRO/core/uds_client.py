@@ -19,6 +19,7 @@ A4_HEADER = 0xA4
 A4_KL15_STATE = 3
 A4_ECUM_STATE = 5
 ECUM_RUN = 1
+ECUM_PRE_SLEEP = 3
 
 A5_HEADER = 0xA5              # DEM frames (answer of 19 02)
 ALIVE_FRAME = 0xA8            # safety frame, sent every 200 ms while cyclic data is on
@@ -262,8 +263,8 @@ class UdsClient:
             time.sleep(0.02)
         raise UdsTimeout(f"no frame 0x{header:02X} within {timeout:.1f} s")
 
-    def ensure_kl15(self, timeout=3.0):
-        """Switches KL15 on (2E 01 27 01) and checks A4: KL15State ON and EcuMState RUN."""
+    def ensure_kl15_ON(self, timeout=3.0):
+        """Switches KL15 off (2E 01 27 01) and checks A4: KL15State OFF and EcuMState RUN."""
         t0 = time.monotonic()
         self.write_did(DID_KL15_OVERRIDE, [1], retries=1)
         deadline = t0 + timeout
@@ -275,6 +276,20 @@ class UdsClient:
         f = self.last_frame(A4_HEADER)
         state = "no A4 frame" if not f else f"KL15State={f[1][A4_KL15_STATE]}, EcuMState={f[1][A4_ECUM_STATE]}"
         raise UdsError(f"KL15 on, but the ECU is not in RUN ({state})")
+    
+    def ensure_kl15_OFF(self, timeout=10.0):
+        """Switches KL15 off (2E 01 27 00) and checks A4: KL15State OFF and EcuMState PRE_SLEEP."""
+        t0 = time.monotonic()
+        self.write_did(DID_KL15_OVERRIDE, [0], retries=1)
+        deadline = t0 + timeout
+        while time.monotonic() < deadline:
+            f = self.last_frame(A4_HEADER)
+            if f and f[0] > t0 and f[1][A4_KL15_STATE] == 0 and f[1][A4_ECUM_STATE] == ECUM_PRE_SLEEP:
+                return
+            time.sleep(0.05)
+        f = self.last_frame(A4_HEADER)
+        state = "no A4 frame" if not f else f"KL15State={f[1][A4_KL15_STATE]}, EcuMState={f[1][A4_ECUM_STATE]}"
+        raise UdsError(f"KL15 off, but the ECU is not in PRE_SLEEP ({state})")
 
     def wait_after_reset(self, min_wait=1.5, timeout=10.0, settle=1.0):
         """After 11 02: waits min_wait, then until cyclic frames are back, then settles."""
