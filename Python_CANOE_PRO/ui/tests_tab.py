@@ -32,6 +32,11 @@ class TestsTab(QtWidgets.QWidget):
 
     def __init__(self, config, uds, panel=None, parent=None):
         super().__init__(parent)
+        # for live update in the console 
+        self.ev_entry = QtCore.pyqtSignal(str)
+        self._running_id = ""
+        self.ev_entry.connect(self._on_entry)
+        #---------------------------------------
         self.config, self.uds, self.panel = config, uds, panel
         self.cases = []
         self.results = {}                 # test id -> TestResult
@@ -275,8 +280,17 @@ class TestsTab(QtWidgets.QWidget):
         self._thread = threading.Thread(target=self._work, args=(chosen, ecu), daemon=True)
         self._thread.start()
 
+    # def _runner_event(self, kind, case, res):
+    #     (self.ev_start if kind == "start" else self.ev_done).emit(case.id if kind == "start" else res)
+    
     def _runner_event(self, kind, case, res):
-        (self.ev_start if kind == "start" else self.ev_done).emit(case.id if kind == "start" else res)
+        if kind == "start":
+            self.results[case.id] = res            # the detail pane reads the entries while the test runs
+            self.ev_start.emit(case.id)
+        elif kind == "entry":
+            self.ev_entry.emit(case.id)
+        else:
+            self.ev_done.emit(res)
 
     def _work(self, chosen, ecu):
         results, err = [], ""
@@ -299,12 +313,22 @@ class TestsTab(QtWidgets.QWidget):
             self.lbl_sum.setText("aborting after the running test ...")
 
     def _on_start(self, tid):
+        self._running_id = tid
         self._set_result(tid, "RUNNING", AMBER)
         r = self._row_of(tid)
         if r >= 0:
             self.table.scrollToItem(self.table.item(r, COL_ID))
+            self.table.selectRow(r)                # the console follows the running test
+
+    def _on_entry(self, tid):
+        sel = self.table.selectedItems()
+        if sel and self.table.item(sel[0].row(), COL_ID).text() == tid:
+            self._show_selected()
+            sb = self.detail.verticalScrollBar()
+            sb.setValue(sb.maximum())              # stay at the newest line
 
     def _on_done(self, res):
+        self._running_id = ""
         self.results[res.case.id] = res
         self._set_result(res.case.id, res.status, STATUS_COLOR.get(res.status, GREY), res.duration)
         self.bar.setValue(self.bar.value() + 1)
@@ -355,9 +379,12 @@ class TestsTab(QtWidgets.QWidget):
             self.detail.setHtml(f"<b style='color:#4EC9B0'>{tid}</b> &ndash; {case.title if case else ''}<br><span style='color:#888'>not run yet</span>")
             return
         import html
+        running = (tid == self._running_id)
+        status = "RUNNING" if running else res.status
+        color = AMBER if running else STATUS_COLOR[res.status]
         lines = [f"<b style='color:#4EC9B0'>{tid}</b> &ndash; {html.escape(res.case.title)}  "
-                 f"<b style='color:{STATUS_COLOR[res.status]}'>[{res.status}]</b>"]
-        for t, kind, text in res.entries:
+                 f"<b style='color:{color}'>[{status}]</b>"]
+        for t, kind, text in list(res.entries):
             body = html.escape(text).replace("\n", "<br>")
             lines.append(f"<span style='color:#666'>{t:6.2f}</span> <span style='color:{KIND_COLOR.get(kind, GREY)}'>"
                          f"{'' if kind == 'trace' else '<b>' + {'pass': 'PASS', 'fail': 'FAIL', 'error': 'ERROR', 'step': '&rarr;', 'info': 'i'}[kind] + '</b> '}{body}</span>")

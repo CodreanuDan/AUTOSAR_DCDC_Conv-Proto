@@ -55,12 +55,15 @@ class TestResult:
 
 
 class Context:
-    def __init__(self, ecu, result, limits=None):
+    def __init__(self, ecu, result, limits=None, on_entry=None):
         self.ecu, self.result, self.limits = ecu, result, dict(limits or {})
+        self._on_entry = on_entry
         self._t0 = time.monotonic()
 
     def _add(self, kind, text):
         self.result.entries.append((round(time.monotonic() - self._t0, 2), kind, text))
+        if self._on_entry:
+            self._on_entry()
 
     def step(self, text):
         self._add("step", text)
@@ -145,7 +148,7 @@ class Runner:
                 continue
             self.on_event("start", case, res)
             t0 = time.monotonic()
-            ctx = Context(self.ecu, res, self.limits)
+            ctx = Context(self.ecu, res, self.limits, on_entry=lambda c=case, r=res: self.on_event("entry", c, r))
             try:
                 #self.ecu.prepare()
                 self.ecu.keep_kl15_off = False
