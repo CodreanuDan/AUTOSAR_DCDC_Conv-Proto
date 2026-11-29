@@ -27,13 +27,13 @@ COL_RUN, COL_ID, COL_TITLE, COL_TAGS, COL_RESULT, COL_TIME = range(6)
 
 class TestsTab(QtWidgets.QWidget):
     ev_start = QtCore.pyqtSignal(str)
+    ev_entry = QtCore.pyqtSignal(str)
     ev_done = QtCore.pyqtSignal(object)
     run_finished = QtCore.pyqtSignal(object, str)
 
     def __init__(self, config, uds, panel=None, parent=None):
         super().__init__(parent)
         # for live update in the console 
-        self.ev_entry = QtCore.pyqtSignal(str)
         self._running_id = ""
         self.ev_entry.connect(self._on_entry)
         #---------------------------------------
