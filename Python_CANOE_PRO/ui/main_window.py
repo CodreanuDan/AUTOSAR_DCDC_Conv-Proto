@@ -9,7 +9,11 @@ from ui.coding_tab import CodingTab
 from ui.panel_tab import PanelTab
 from ui.tests_tab import TestsTab
 from core.signals import short_name
+import os
+import time
+from core.trace import TraceRecorder, TracePlayer, save_trace, load_trace, TRACE_EXT
 
+TRACE_ENTRY = "📂 Trace file..."     # extra entry of the port list: opens a recorded trace instead of a serial port
 AXIS_WIDTH = 90          # fixed width of the left axis: all graphs start at the same x position
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -30,6 +34,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.reader = None
         
         self.pwm_mode = "wave"          # "wave" = duty as square wave of the current duty cycle, "percent" = duty history like the other signals
+        self.recorder = TraceRecorder(self.max_points)    # last max_points frames of every frame type
+        self.player = None                                # TracePlayer, created when a trace is loaded
+        self.trace_mode = False                           # True = the graphs show a recorded trace, no live connection
+        self._prev_port_index = -1
         self.cursor_x = None            # sample position of the graph cursor (None = not placed yet)
         
         for frame in self.config['frames']:
@@ -82,6 +90,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.combo_port.setFixedWidth(100)
         self.combo_port.setStyleSheet("background: #2d2d2d; color: #ffffff; padding: 3px; border: 1px solid #555;")
         connection_bar.addWidget(self.combo_port)
+        self.combo_port.activated.connect(self.on_port_activated)       # new line after the existing addWidget
         
         connection_bar.addWidget(QtWidgets.QLabel("  Baudrate: "))
         self.combo_baud = QtWidgets.QComboBox()
@@ -294,10 +303,62 @@ class MainWindow(QtWidgets.QMainWindow):
         self.combo_pwm_mode = QtWidgets.QComboBox()
         self.combo_pwm_mode.addItems(["Waveform (current duty cycle)", "Percent (history)"])
         self.combo_pwm_mode.setStyleSheet("background: #2d2d2d; color: white; padding: 3px; border: 1px solid #555;")
+        self.combo_pwm_mode.setCurrentIndex(1)       # 0 = Waveform, 1 = Percent (history)
         self.combo_pwm_mode.currentIndexChanged.connect(self.on_pwm_mode_changed)
         graph_ctrl.addWidget(self.combo_pwm_mode)
         graph_ctrl.addStretch()
         graph_layout.addLayout(graph_ctrl)
+                # --- trace row: record the live data, save / load it, play it back ---
+        trace_ctrl = QtWidgets.QHBoxLayout()
+        trace_ctrl.setContentsMargins(6, 0, 6, 4)
+        BTN = "background-color: #333; color: white; padding: 4px 10px; border: 1px solid #555;"
+        self.btn_rec = QtWidgets.QPushButton("● Record")
+        self.btn_rec.setStyleSheet(BTN)
+        self.btn_rec.setToolTip("Records the cyclic frames (the last 1000 samples of every frame type are kept)")
+        self.btn_rec.clicked.connect(self.toggle_record)
+        trace_ctrl.addWidget(self.btn_rec)
+        self.btn_save_trace = QtWidgets.QPushButton("💾 Save Trace")
+        self.btn_save_trace.setStyleSheet(BTN)
+        self.btn_save_trace.clicked.connect(self.save_trace_dialog)
+        trace_ctrl.addWidget(self.btn_save_trace)
+        self.btn_load_trace = QtWidgets.QPushButton("📂 Load Trace")
+        self.btn_load_trace.setStyleSheet(BTN)
+        self.btn_load_trace.setToolTip("Opens a recorded trace (also possible from the port list). Press Connect / Close Trace to leave trace mode.")
+        self.btn_load_trace.clicked.connect(self.load_trace_dialog)
+        trace_ctrl.addWidget(self.btn_load_trace)
+        self.lbl_rec = QtWidgets.QLabel("")
+        self.lbl_rec.setStyleSheet("color: #d4d4d4; font-family: Consolas; padding-left: 10px;")
+        trace_ctrl.addWidget(self.lbl_rec)
+        trace_ctrl.addStretch()
+        self.btn_play = QtWidgets.QPushButton("▶ Play")
+        self.btn_play.setStyleSheet(BTN)
+        self.btn_play.clicked.connect(self.toggle_play)
+        trace_ctrl.addWidget(self.btn_play)
+        self.btn_stop_trace = QtWidgets.QPushButton("⏹ Stop")
+        self.btn_stop_trace.setStyleSheet(BTN)
+        self.btn_stop_trace.clicked.connect(self.stop_trace)
+        trace_ctrl.addWidget(self.btn_stop_trace)
+        self.combo_speed = QtWidgets.QComboBox()
+        self.combo_speed.addItems(["0.25x", "0.5x", "1x", "2x", "5x", "10x"])
+        self.combo_speed.setCurrentIndex(2)
+        self.combo_speed.setStyleSheet("background: #2d2d2d; color: white; padding: 3px; border: 1px solid #555;")
+        self.combo_speed.currentIndexChanged.connect(self.on_speed_changed)
+        trace_ctrl.addWidget(self.combo_speed)
+        self.trace_bar = QtWidgets.QProgressBar()
+        self.trace_bar.setRange(0, 1000)
+        self.trace_bar.setTextVisible(False)
+        self.trace_bar.setFixedWidth(160)
+        self.trace_bar.setStyleSheet("QProgressBar { background-color: #111; border: 1px solid #444; height: 10px; border-radius: 3px; } QProgressBar::chunk { background-color: #4EC9B0; border-radius: 2px; }")
+        trace_ctrl.addWidget(self.trace_bar)
+        self.lbl_trace_time = QtWidgets.QLabel("")
+        self.lbl_trace_time.setStyleSheet("color: #d4d4d4; font-family: Consolas;")
+        trace_ctrl.addWidget(self.lbl_trace_time)
+        graph_layout.addLayout(trace_ctrl)
+        self.rec_timer = QtCore.QTimer(self)
+        self.rec_timer.setInterval(300)
+        self.rec_timer.timeout.connect(self.update_trace_ui)
+        self.update_trace_ui()
+        #-----------------------------------------------------------------------------
         graph_layout.addWidget(self.right_panel_scroll, 1)
         self.tabs_container.addTab(graph_panel, "Graph")
         #-----------------------------------------------------------------------------
@@ -655,13 +716,19 @@ class MainWindow(QtWidgets.QMainWindow):
         self.combo_port.clear()
         for p in serial.tools.list_ports.comports():
             self.combo_port.addItem(p.device)
+        self.combo_port.addItem(TRACE_ENTRY)          # last entry: open a recorded trace
 
     def toggle_connection(self):
+        
+        if self.trace_mode:                       # the button shows "Close Trace" while a trace is loaded
+            self.close_trace()
+            return
+        
         if self.reader is None or not self.reader.isRunning():
             port = self.combo_port.currentText()
             baud = int(self.combo_baud.currentText())
-            if not port: return
-            
+            if not port or port == TRACE_ENTRY: return
+
             self.reader = SerialReaderThread(port, baud, self.config['frames'], self.config['hw_consts'])
             self.reader.packet_received.connect(self.process_incoming_packet)
             self.reader.raw_packet_logged.connect(self.log_data_frames)
@@ -748,9 +815,139 @@ class MainWindow(QtWidgets.QMainWindow):
                 plot_w.addItem(label, ignoreBounds=True)
                 plot_w.scene().sigMouseMoved.connect(lambda pos, n=name: self.on_plot_mouse_moved(n, pos))
                 
-                self.active_plots[name] = {"widget": plot_w, "curve": curve}
+                #self.active_plots[name] = {"widget": plot_w, "curve": curve}
+                self.active_plots[name] = {"widget": plot_w, "curve": curve, "vline": vline, "label": label}
                 
         self.update_cursor_all()
+        
+        # ------------------------------------------------------------------ trace: record / save / load / play
+    def _trace_dir(self):
+        d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "traces")
+        os.makedirs(d, exist_ok=True)
+        return d
+
+    def on_port_activated(self, index):
+        """The last entry of the port list opens a trace file; the list goes back to the previous port."""
+        if self.combo_port.itemText(index) == TRACE_ENTRY:
+            self.combo_port.setCurrentIndex(self._prev_port_index)
+            self.load_trace_dialog()
+        else:
+            self._prev_port_index = index
+
+    def toggle_record(self):
+        if self.trace_mode:
+            return
+        if self.recorder.active:
+            self.recorder.stop()
+            self.rec_timer.stop()
+        else:
+            self.recorder.start()                 # a new recording replaces the previous one
+            self.rec_timer.start()
+        self.update_trace_ui()
+
+    def save_trace_dialog(self):
+        frames = self.recorder.frames()
+        if not frames:
+            self.status_bar.showMessage("Nothing recorded yet (press Record while connected)")
+            return
+        default = os.path.join(self._trace_dir(), time.strftime("trace_%Y%m%d_%H%M%S") + TRACE_EXT)
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Save trace", default, f"DC-DC trace (*{TRACE_EXT})")
+        if not path:
+            return
+        if not path.lower().endswith(TRACE_EXT):
+            path += TRACE_EXT
+        try:
+            save_trace(path, frames, self.config.get("project_name", ""))
+            self.status_bar.showMessage(f"Trace saved: {path}  ({len(frames)} frames, {frames[-1][0]:.1f} s)")
+        except OSError as e:
+            QtWidgets.QMessageBox.warning(self, "Save trace", f"Cannot save the trace: {e}")
+
+    def load_trace_dialog(self):
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Load trace", self._trace_dir(), f"DC-DC trace (*{TRACE_EXT});;All files (*)")
+        if path:
+            self.open_trace(path)
+
+    def open_trace(self, path):
+        try:
+            meta, frames = load_trace(path)
+        except ValueError as e:
+            QtWidgets.QMessageBox.warning(self, "Load trace", str(e))
+            return
+        if not frames:
+            QtWidgets.QMessageBox.warning(self, "Load trace", "The trace file contains no frames.")
+            return
+        if self.reader is not None and self.reader.isRunning():
+            self.toggle_connection()              # leave the live connection
+        if self.recorder.active:
+            self.toggle_record()
+        if self.player is None:
+            self.player = TracePlayer(self.config['frames'], self.config['hw_consts'], self)
+            self.player.packet_received.connect(self.process_incoming_packet)
+            self.player.progress.connect(self.on_trace_progress)
+            self.player.state_changed.connect(self.on_trace_state)
+            self.player.rewound.connect(self.clear_graphs)
+        self.trace_mode = True
+        self.player.load(frames)
+        self.player.set_speed(float(self.combo_speed.currentText().rstrip("x")))
+        self.clear_graphs()
+        self.btn_connect.setText("Close Trace")
+        self.btn_connect.setStyleSheet("background-color: #d62728; color: white; font-weight: bold;")
+        self.status_bar.showMessage(f"Trace: {os.path.basename(path)}  ({len(frames)} frames, {frames[-1][0]:.1f} s, recorded {meta.get('created', '')})")
+        self.update_trace_ui()
+
+    def close_trace(self):
+        if self.player is not None:
+            self.player.stop()
+        self.trace_mode = False
+        self.btn_connect.setText("Connect")
+        self.btn_connect.setStyleSheet("background-color: #2ca02c; color: white; font-weight: bold;")
+        self.status_bar.showMessage("Trace closed")
+        self.update_trace_ui()
+
+    def toggle_play(self):
+        if self.player is None or not self.trace_mode:
+            return
+        if self.player.state == "playing":
+            self.player.pause()
+        else:
+            self.player.play()
+
+    def stop_trace(self):
+        if self.player is not None and self.trace_mode:
+            self.player.stop()
+
+    def on_speed_changed(self, _index):
+        if self.player is not None:
+            self.player.set_speed(float(self.combo_speed.currentText().rstrip("x")))
+
+    def on_trace_progress(self, pos, total):
+        self.trace_bar.setValue(int(1000 * pos / total) if total > 0 else 0)
+        self.lbl_trace_time.setText(f"{pos:5.1f} / {total:.1f} s")
+
+    def on_trace_state(self, state):
+        self.btn_play.setText("⏸ Pause" if state == "playing" else "▶ Play")
+
+    def update_trace_ui(self):
+        rec = self.recorder.active
+        n = self.recorder.frame_count()
+        self.btn_rec.setText("■ Stop Rec" if rec else "● Record")
+        self.btn_rec.setStyleSheet("background-color: #8b1a1a; color: white; padding: 4px 10px; border: 1px solid #d62728; font-weight: bold;" if rec
+                                   else "background-color: #333; color: white; padding: 4px 10px; border: 1px solid #555;")
+        self.btn_rec.setEnabled(not self.trace_mode)
+        self.btn_save_trace.setEnabled(n > 0 and not rec and not self.trace_mode)
+        self.btn_load_trace.setEnabled(not rec)
+        if self.trace_mode:
+            self.lbl_rec.setText("TRACE MODE")
+        elif rec:
+            self.lbl_rec.setText(f"REC  {n} frames")
+        else:
+            self.lbl_rec.setText(f"{n} frames recorded" if n else "")
+        for w in (self.btn_play, self.btn_stop_trace, self.combo_speed, self.trace_bar, self.lbl_trace_time):
+            w.setEnabled(self.trace_mode)
+        if not self.trace_mode:
+            self.trace_bar.setValue(0)
+            self.lbl_trace_time.setText("")
+            self.btn_play.setText("▶ Play")
         
     def trigger_autoscale(self):
         for name, plot_data in self.active_plots.items():
@@ -770,7 +967,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _cursor_value_text(self, name):
         conf = self.signals_config[name]
-        if "Duty" in name and self.pwm_mode == "wave":
+        if "Duty" in name and self.pwm_mode == "percent":      # or "wave"
             return f"{conf['last']:.1f}%"                      # the wave carries only the current duty cycle
         v = conf["data"][int(round(self.cursor_x))]
         if v != v:                                              # NaN = nothing received since "Clear Graph"
@@ -891,6 +1088,8 @@ class MainWindow(QtWidgets.QMainWindow):
                 cursor.deleteChar()
 
     def process_incoming_packet(self, frame_name, values, raw_packet):
+        if self.recorder.active and not self.trace_mode:
+            self.recorder.add(raw_packet)
         self.panel_tab.on_frame(frame_name, values, raw_packet)
         t = QtCore.QTime.currentTime().toString("hh:mm:ss.zzz")
         

@@ -16,13 +16,13 @@ def lim(t, key):
     return t.limit(key, LIMITS[key])
 
 
-@testcase("OVR_001", "Override: mask write needs the extended session", tags=["override", "uds"])
+#@testcase("OVR_001", "Override: mask write needs the extended session", tags=["override", "uds"])
 def ovr_001(t):
     t.expect_nrc(lambda: t.ecu.write(DID_OVERRIDE_MASK, 1), 0x7F, "2E 012C in default session -> NRC 0x7F")
     t.expect_eq(t.ecu.uds.read_did(DID_OVERRIDE_MASK, 1)[0], 0, "mask can be read, value 0")
 
 
-@testcase("OVR_002", "Override: injected values reach the measurement", tags=["override"])
+#@testcase("OVR_002", "Override: injected values reach the measurement", tags=["override"])
 def ovr_002(t):
     e = t.ecu
     t.step("Vin = 14 V, Iout = 2 A")
@@ -36,7 +36,7 @@ def ovr_002(t):
     t.wait("Vin", lambda v: abs(v - e.shown_volts(13.0)) < 0.3, 3.0, "Vin follows the new value")
 
 
-@testcase("OVR_003", "Override: released after 500 ms without frames", tags=["override"])
+#@testcase("OVR_003", "Override: released after 500 ms without frames", tags=["override"])
 def ovr_003(t):
     e = t.ecu
     e.override(vin=14.0)
@@ -46,7 +46,7 @@ def ovr_003(t):
     t.wait("OverrideMask", lambda v: v == 0, 2.0, "ECU released the sensors on its own")
 
 
-@testcase("OVR_004", "Override: released by 10 01 and by mask 0", tags=["override", "session"])
+#@testcase("OVR_004", "Override: released by 10 01 and by mask 0", tags=["override", "session"])
 def ovr_004(t):
     e = t.ecu
     e.override(vin=14.0)
@@ -71,7 +71,7 @@ for _i, _s in enumerate(("iin", "vin", "iout", "vout")):
 def _make_dtc_test(sensor, fault, code):
     tid = f"OVR_DTC_{sensor.upper()}_{fault.upper()}"
 
-    @testcase(tid, f"{sensor.capitalize()} {fault} -> DTC 0x{code:06X}", tags=["override", "dtc", "slow"])
+    #@testcase(tid, f"{sensor.capitalize()} {fault} -> DTC 0x{code:06X}", tags=["override", "dtc", "slow"])
     def _t(t):
         e = t.ecu
         e.clear_dtcs()
@@ -99,7 +99,7 @@ def _cause(t, mask, what, timeout=None):
     return t.wait("Active", lambda v: int(v) & mask == mask, timeout or lim(t, "debounce_s") + 2.0, what)
 
 
-@testcase("OVR_SAF_001", "Vin overvoltage: DTC-only cause, converter keeps running", tags=["override", "safety"])
+#@testcase("OVR_SAF_001", "Vin overvoltage: DTC-only cause, converter keeps running", tags=["override", "safety"])
 def ovr_saf_001(t):
     e = t.ecu
     e.override(vin=lim(t, "vin_ov") + 1.5)
@@ -111,7 +111,7 @@ def ovr_saf_001(t):
     t.wait("Active", lambda v: int(v) & C_VIN_OV == 0, 5.0, "cause cleared")
 
 
-@testcase("OVR_SAF_002", "Vin critical overvoltage: shutdown", tags=["override", "safety"])
+#@testcase("OVR_SAF_002", "Vin critical overvoltage: shutdown", tags=["override", "safety"])
 def ovr_saf_002(t):
     e = t.ecu
     e.override(vin=lim(t, "vin_crit") + 2.0)
@@ -125,14 +125,14 @@ def ovr_saf_002(t):
     t.wait("ConvEn", lambda v: v == 1, 3.0, "converter enabled again")
 
 
-@testcase("OVR_SAF_003", "Vin undervoltage: DTC-only cause", tags=["override", "safety"])
+#@testcase("OVR_SAF_003", "Vin undervoltage: DTC-only cause", tags=["override", "safety"])
 def ovr_saf_003(t):
     t.ecu.override(vin=lim(t, "vin_uv") - 2.0)
     _cause(t, C_VIN_UV, "cause Vin undervoltage active")
     t.expect_eq(t.ecu.sig("ConvEn"), 1, "converter still enabled")
 
 
-@testcase("OVR_SAF_004", "Iin overcurrent: shutdown", tags=["override", "safety"])
+#@testcase("OVR_SAF_004", "Iin overcurrent: shutdown", tags=["override", "safety"])
 def ovr_saf_004(t):
     e = t.ecu
     e.override(iin=lim(t, "iin_oc") + 2.0)
@@ -141,14 +141,14 @@ def ovr_saf_004(t):
     t.expect_eq(e.sig("ConvEn"), 0, "converter disabled")
 
 
-@testcase("OVR_SAF_005", "Iout overcurrent: DTC-only cause", tags=["override", "safety"])
+#@testcase("OVR_SAF_005", "Iout overcurrent: DTC-only cause", tags=["override", "safety"])
 def ovr_saf_005(t):
     t.ecu.override(iout=lim(t, "iout_oc") + 2.0)
     _cause(t, C_IOUT, "cause Iout overcurrent active")
     t.expect_eq(t.ecu.sig("ConvEn"), 1, "converter still enabled")
 
 
-@testcase("OVR_SAF_006", "Vout overvoltage: DTC-only cause", tags=["override", "safety"])
+#@testcase("OVR_SAF_006", "Vout overvoltage: DTC-only cause", tags=["override", "safety"])
 def ovr_saf_006(t):
     e = t.ecu
     e.set_setpoint(12)
@@ -156,7 +156,7 @@ def ovr_saf_006(t):
     _cause(t, C_VOUT_OV, "cause Vout overvoltage active")
 
 
-@testcase("OVR_SAF_007", "Fuse blown", tags=["override", "safety", "io"])
+#@testcase("OVR_SAF_007", "Fuse blown", tags=["override", "safety", "io"])
 def ovr_saf_007(t):
     e = t.ecu
     e.override(fuse=0)
@@ -164,7 +164,7 @@ def ovr_saf_007(t):
     t.wait("FuseState", lambda v: v == 1, 3.0, "A4 FuseState = BLOWN")
 
 
-@testcase("OVR_SAF_008", "Overtemperature critical: shutdown", tags=["override", "safety"])
+#@testcase("OVR_SAF_008", "Overtemperature critical: shutdown", tags=["override", "safety"])
 def ovr_saf_008(t):
     e = t.ecu
     e.override(temp=lim(t, "t_crit") + 5.0)

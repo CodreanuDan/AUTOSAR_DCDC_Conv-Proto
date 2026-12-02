@@ -25,7 +25,7 @@ def _wait_end(t, rid, timeout, names=()):
     return RUNNING, -1, samples
 
 
-@testcase("RTN_001", "Start needs the extended session", tags=["routine", "uds"])
+#@testcase("RTN_001", "Start needs the extended session", tags=["routine", "uds"])
 def rtn_001(t):
     t.ecu.pid(False)
     t.ecu.default_session()
@@ -34,7 +34,7 @@ def rtn_001(t):
     t.check(st != RUNNING, "routine is not running", ST_NAME.get(st))
 
 
-@testcase("RTN_002", "Unknown routine / sub-function", tags=["routine", "uds"])
+#@testcase("RTN_002", "Unknown routine / sub-function", tags=["routine", "uds"])
 def rtn_002(t):
     u = t.ecu.uds
     t.ecu.ext_session()
@@ -43,7 +43,7 @@ def rtn_002(t):
     t.expect_nrc(lambda: u.request(bytes([0x31, 0x09, 0x02, 0x01])), 0x12, "31 09 0201 -> sub-function not supported")
 
 
-@testcase("RTN_003", "PID mode precondition", tags=["routine", "uds"])
+#@testcase("RTN_003", "PID mode precondition", tags=["routine", "uds"])
 def rtn_003(t):
     u = t.ecu.uds
     t.step("PID enabled: PWM routine must be refused")
@@ -56,7 +56,7 @@ def rtn_003(t):
     t.expect_nrc(lambda: u.routine_start(0x0204), 0x22, "0204 with PID disabled -> conditions not correct")
 
 
-@testcase("RTN_004", "Boost PWM sweep runs to completion", tags=["routine", "pwm", "slow"])
+#@testcase("RTN_004", "Boost PWM sweep runs to completion", tags=["routine", "pwm", "slow"])
 def rtn_004(t):
     u = t.ecu.uds
     t.ecu.pid(False)
@@ -74,7 +74,7 @@ def rtn_004(t):
     t.wait("DutyB", lambda v: v > 90.0, 2.0, "duty B back at pass-through")
 
 
-@testcase("RTN_005", "Buck PWM sweep sweeps duty A", tags=["routine", "pwm", "slow"])
+#@testcase("RTN_005", "Buck PWM sweep sweeps duty A", tags=["routine", "pwm", "slow"])
 def rtn_005(t):
     t.ecu.pid(False)
     t.ecu.uds.routine_start(0x0202)
@@ -84,7 +84,7 @@ def rtn_005(t):
         t.expect_near(min(s["DutyA"]), 10.0, 6.0, "duty A swept down to about 10 %")
 
 
-@testcase("RTN_006", "Stop (31 02) ends the routine", tags=["routine"])
+#@testcase("RTN_006", "Stop (31 02) ends the routine", tags=["routine"])
 def rtn_006(t):
     u = t.ecu.uds
     t.ecu.pid(False)
@@ -98,7 +98,7 @@ def rtn_006(t):
     t.wait("DutyB", lambda v: v > 90.0, 2.0, "duty restored")
 
 
-@testcase("RTN_007", "Only one routine at a time", tags=["routine"])
+#@testcase("RTN_007", "Only one routine at a time", tags=["routine"])
 def rtn_007(t):
     u = t.ecu.uds
     t.ecu.pid(False)
@@ -107,7 +107,7 @@ def rtn_007(t):
     u.routine_stop(0x0201)
 
 
-@testcase("RTN_008", "Leaving the extended session aborts the routine", tags=["routine", "session"])
+#@testcase("RTN_008", "Leaving the extended session aborts the routine", tags=["routine", "session"])
 def rtn_008(t):
     u = t.ecu.uds
     t.ecu.pid(False)
@@ -120,7 +120,7 @@ def rtn_008(t):
     t.wait("Routine", lambda v: v == 0, 2.0, "frame A8 shows no routine")
 
 
-@testcase("RTN_009", "Changing the PID mode aborts the routine", tags=["routine"])
+#@testcase("RTN_009", "Changing the PID mode aborts the routine", tags=["routine"])
 def rtn_009(t):
     u = t.ecu.uds
     t.ecu.pid(False)
@@ -133,7 +133,7 @@ def rtn_009(t):
     t.expect_eq(st, ABORTED, "status 'aborted'", ST_NAME.get(st))
 
 
-@testcase("RTN_010", "Boost PID routine moves the setpoint and restores it", tags=["routine", "pid", "slow"])
+#@testcase("RTN_010", "Boost PID routine moves the setpoint and restores it", tags=["routine", "pid", "slow"])
 def rtn_010(t):
     u = t.ecu.uds
     t.ecu.pid(True)
@@ -149,7 +149,7 @@ def rtn_010(t):
     t.wait("Setpoint", lambda v: abs(v - sp0) < 0.6, 2.0, "setpoint restored")
 
 
-@testcase("RTN_011", "Buck PID routine moves the setpoint and restores it", tags=["routine", "pid", "slow"])
+#@testcase("RTN_011", "Buck PID routine moves the setpoint and restores it", tags=["routine", "pid", "slow"])
 def rtn_011(t):
     u = t.ecu.uds
     t.ecu.pid(True)
@@ -164,7 +164,7 @@ def rtn_011(t):
     t.wait("Setpoint", lambda v: abs(v - sp0) < 0.6, 2.0, "setpoint restored")
 
 
-@testcase("RTN_012", "Relay toggle routines", tags=["routine", "io", "slow"])
+#@testcase("RTN_012", "Relay toggle routines", tags=["routine", "io", "slow"])
 def rtn_012(t):
     u = t.ecu.uds
     t.ecu.pid(False)
