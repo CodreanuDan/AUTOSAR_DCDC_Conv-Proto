@@ -1,0 +1,55 @@
+"""Diagnostic Tests"""
+from core.test_framework import testcase
+from core.test_env import DID_PID_DISABLE, DID_SETPOINT
+from core.uds_client import UdsNegative
+from time import sleep
+
+#------------------------------------------------------------------------------<START>
+# *
+# *TC_ID: 005_DcDc_SwTest_DIAG_005
+# *TC_Name: [DcDc][SW][Diag][005]DcmSf_SID_0x11_EcuReset_EcuReturnsToDefaultSessionAfterReset
+# *TC_Function: DcDc_SwTest_DIAG_005_DcmSf_SID_0x11_EcuReset_EcuReturnsToDefaultSessionAfterReset
+# *
+#-------------------------------------------------------------------------------------
+#
+@testcase("005_DcDc_SwTest_DIAG_005",
+          "[DcDc][SW][Diag][005]DcmSf_SID_0x11_EcuReset_EcuReturnsToDefaultSessionAfterReset",
+          tags=["SwT","[Diag|UDS|DcmSf]","SID:0x11"],
+          req = "SW-DCM-005")
+#
+#-------------------------------------------------------------------------------------
+def DcDc_Sw|SysTest_AREA_Nr_SwModule|SzsFunc_SubjectInfo1_SubjectInfo2_MainAction(t):
+    #---------------------------------------------------------------------------------
+    # OBJECT CREATION
+    #
+    uds = t.ecu.uds     # UdsClient: raw UDS (request, read_did, write_did, sessions, reset, routines)
+    ecu = t.ecu         # Ecu helper: signals, setpoint, relays, DTCs, override
+    #
+    #---------------------------------------------------------------------------------
+    
+    
+    #---------------------------------------------------------------------------------
+    # TEST PRE CONDITIONS
+    #
+    t.step("PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init")
+    uds.ensure_kl15_ON(timeout=3.0)
+    sleep(5)
+    t.step("PreCond 1.1: Check KL.15 State")
+    t.wait("SG_actInfo_1_Kl15State_", lambda v: v == 1, 2.0,
+           "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)")
+    t.wait("SG_actInfo_1_EcuMState_", lambda v: v == 1, 2.0,
+           "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)")
+    
+    t.step("PreCond 2.1: Clear Fault Memory")
+    ecu.clear_dtcs()
+    sleep(1)
+    t.step("PreCond 2.2: Check Fault Memory")
+    dtcs = ecu.dtcs()
+    t.expect_eq(len(dtcs), 0, "Fault Memory is Empty", detail=str(dtcs))
+    
+    #---------------------------------------------------------------------------------
+    # TEST STEPS
+    #
+
+#
+#--------------------------------------------------------------------------------<END>

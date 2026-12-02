@@ -8,6 +8,9 @@ from core.uds_client import UdsClient
 from ui.coding_tab import CodingTab
 from ui.panel_tab import PanelTab
 from ui.tests_tab import TestsTab
+from core.signals import short_name
+
+AXIS_WIDTH = 90          # fixed width of the left axis: all graphs start at the same x position
 
 class MainWindow(QtWidgets.QMainWindow):
     uds_tx = QtCore.pyqtSignal(bytes)      # TX frames sent by worker threads -> hex console
@@ -25,6 +28,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.prev_packets = {}
         self.batch_dtcs = {}
         self.reader = None
+        
+        self.pwm_mode = "wave"          # "wave" = duty as square wave of the current duty cycle, "percent" = duty history like the other signals
+        self.cursor_x = None            # sample position of the graph cursor (None = not placed yet)
         
         for frame in self.config['frames']:
             self.prev_packets[frame['header_hex']] = bytearray([0]*12)
@@ -262,7 +268,39 @@ class MainWindow(QtWidgets.QMainWindow):
         self.plots_container.setStyleSheet("background: #121212;")
         self.plots_layout = QtWidgets.QVBoxLayout(self.plots_container)
         self.right_panel_scroll.setWidget(self.plots_container)
-        self.tabs_container.addTab(self.right_panel_scroll, "Graph")
+        #self.tabs_container.addTab(self.right_panel_scroll, "Graph")
+        
+        #-----------------------------------------------------------------------------
+        graph_panel = QtWidgets.QWidget()
+        graph_layout = QtWidgets.QVBoxLayout(graph_panel)
+        graph_layout.setContentsMargins(0, 0, 0, 0)
+        graph_layout.setSpacing(0)
+        graph_ctrl = QtWidgets.QHBoxLayout()
+        graph_ctrl.setContentsMargins(6, 4, 6, 4)
+        btn_clear_graph = QtWidgets.QPushButton("🗑️ Clear Graph")
+        btn_clear_graph.setStyleSheet("background-color: #333; color: white; padding: 4px 10px; border: 1px solid #555;")
+        btn_clear_graph.setToolTip("Empties all graphs (the signal values restart from the right edge)")
+        btn_clear_graph.clicked.connect(self.clear_graphs)
+        graph_ctrl.addWidget(btn_clear_graph)
+        self.chk_cursor = QtWidgets.QCheckBox("Cursor")
+        self.chk_cursor.setChecked(True)
+        self.chk_cursor.setStyleSheet("color: #ffffff; font-weight: bold; padding-left: 12px;")
+        self.chk_cursor.setToolTip("Vertical cursor on all graphs with the value of every signal at the cursor position")
+        self.chk_cursor.toggled.connect(self.update_cursor_all)
+        graph_ctrl.addWidget(self.chk_cursor)
+        lbl_pwm = QtWidgets.QLabel("   PWM / Duty view:")
+        lbl_pwm.setStyleSheet("color: #ffffff; font-weight: bold;")
+        graph_ctrl.addWidget(lbl_pwm)
+        self.combo_pwm_mode = QtWidgets.QComboBox()
+        self.combo_pwm_mode.addItems(["Waveform (current duty cycle)", "Percent (history)"])
+        self.combo_pwm_mode.setStyleSheet("background: #2d2d2d; color: white; padding: 3px; border: 1px solid #555;")
+        self.combo_pwm_mode.currentIndexChanged.connect(self.on_pwm_mode_changed)
+        graph_ctrl.addWidget(self.combo_pwm_mode)
+        graph_ctrl.addStretch()
+        graph_layout.addLayout(graph_ctrl)
+        graph_layout.addWidget(self.right_panel_scroll, 1)
+        self.tabs_container.addTab(graph_panel, "Graph")
+        #-----------------------------------------------------------------------------
         
         self.trace_log_panel = QtWidgets.QWidget()
         self.trace_log_panel.setStyleSheet("background: #1e1e1e;")
@@ -692,24 +730,115 @@ class MainWindow(QtWidgets.QMainWindow):
                 plot_w.setBackground('k')
                 plot_w.showGrid(x=True, y=True)
                 plot_w.setLabel('left', name, units=conf["unit"])
+                plot_w.getAxis('left').setWidth(AXIS_WIDTH)             # same axis width everywhere -> aligned plot areas
+                plot_w.getAxis('left').enableAutoSIPrefix(False)        # unit as in the config (V, A, %), not mV / kCt
                 plot_w.setLabel('bottom', 'Time (Samples)')
                 plot_w.setMinimumHeight(140)
                 plot_w.enableAutoRange(axis=pg.ViewBox.XAxis, enable=True)
                 
                 curve = plot_w.plot(conf["data"], pen=pg.mkPen(conf["color"], width=2))
                 self.plots_layout.addWidget(plot_w)
+                
+                # graph cursor: vertical line + value label, the same sample position on every graph
+                vline = pg.InfiniteLine(angle=90, movable=False, pen=pg.mkPen('#ffffff', width=1, style=QtCore.Qt.DashLine))
+                label = pg.TextItem(anchor=(0, 0), color='#ffffff', fill=pg.mkBrush(0, 0, 0, 190))
+                vline.setVisible(False)
+                label.setVisible(False)
+                plot_w.addItem(vline, ignoreBounds=True)
+                plot_w.addItem(label, ignoreBounds=True)
+                plot_w.scene().sigMouseMoved.connect(lambda pos, n=name: self.on_plot_mouse_moved(n, pos))
+                
                 self.active_plots[name] = {"widget": plot_w, "curve": curve}
-
+                
+        self.update_cursor_all()
+        
     def trigger_autoscale(self):
         for name, plot_data in self.active_plots.items():
             if "Duty" not in name:
                 plot_data["widget"].enableAutoRange(axis=pg.ViewBox.YAxis, enable=True)
+                
+        # ------------------------------------------------------------------ graph cursor / clear / PWM view
+    def on_plot_mouse_moved(self, name, pos):
+        """Mouse over a graph: places the cursor at that sample position on all graphs."""
+        if not self.chk_cursor.isChecked():
+            return
+        vb = self.active_plots[name]["widget"].getPlotItem().vb
+        if not vb.sceneBoundingRect().contains(pos):
+            return
+        self.cursor_x = min(max(vb.mapSceneToView(pos).x(), 0.0), self.max_points - 1.0)
+        self.update_cursor_all()
+
+    def _cursor_value_text(self, name):
+        conf = self.signals_config[name]
+        if "Duty" in name and self.pwm_mode == "wave":
+            return f"{conf['last']:.1f}%"                      # the wave carries only the current duty cycle
+        v = conf["data"][int(round(self.cursor_x))]
+        if v != v:                                              # NaN = nothing received since "Clear Graph"
+            return "-"
+        sig = next((s for f in self.config['frames'] for s in f['signals'] if s['name'] == name), None)
+        table = sig.get("value_table") if sig else None
+        if table and int(v) in table:
+            return table[int(v)]
+        return f"{v:.2f} {conf['unit']}"
+
+    def update_cursor_plot(self, name):
+        pd = self.active_plots.get(name)
+        if pd is None:
+            return
+        show = self.chk_cursor.isChecked() and self.cursor_x is not None
+        pd["vline"].setVisible(show)
+        pd["label"].setVisible(show)
+        if not show:
+            return
+        pd["vline"].setPos(self.cursor_x)
+        (_x0, _x1), (_y0, y1) = pd["widget"].getPlotItem().vb.viewRange()
+        pd["label"].setAnchor((1, 0) if self.cursor_x > self.max_points / 2 else (0, 0))   # label stays inside the graph
+        pd["label"].setPos(self.cursor_x, y1)
+        pd["label"].setText(f"{int(round(self.cursor_x))}:  {self._cursor_value_text(name)}")
+
+    def update_cursor_all(self, *_):
+        for name in self.active_plots:
+            self.update_cursor_plot(name)
+
+    def clear_graphs(self):
+        """Empties every graph. NaN = no sample yet, so nothing is drawn until new data arrives."""
+        for name, conf in self.signals_config.items():
+            conf["data"] = [float('nan')] * self.max_points
+            conf["last"] = 0.0
+            if name in self.active_plots:
+                self.active_plots[name]["curve"].setData(conf["data"])
+        self.update_cursor_all()
+
+    def on_pwm_mode_changed(self, index):
+        """0 = square wave of the current duty cycle, 1 = duty history in percent like the other signals."""
+        self.pwm_mode = "wave" if index == 0 else "percent"
+        for name, conf in self.signals_config.items():
+            if "Duty" in name:
+                conf["data"] = [float('nan')] * self.max_points
+                if self.pwm_mode == "wave":
+                    self._set_duty_wave(name, conf["last"])
+                elif name in self.active_plots:
+                    self.active_plots[name]["curve"].setData(conf["data"])
+        self.update_cursor_all()
+
+    def _set_duty_wave(self, name, duty):
+        """Square wave of 50 samples per period with the given duty (percent)."""
+        period = 50
+        threshold = (duty / 100.0) * period
+        conf = self.signals_config[name]
+        conf["data"] = [100.0 if (x % period) < threshold else 0.0 for x in range(self.max_points)]
+        if name in self.active_plots:
+            self.active_plots[name]["curve"].setData(conf["data"])
+            
+            
 
     def handle_rolling_buffer(self, name, val):
         self.signals_config[name]["data"].pop(0)
         self.signals_config[name]["data"].append(val)
         if name in self.active_plots:
             self.active_plots[name]["curve"].setData(self.signals_config[name]["data"])
+            if self.cursor_x is not None:
+                self.update_cursor_plot(name)
 
     def generate_html_bytes(self, packet, prev_packet):
         formatted = []
@@ -810,13 +939,22 @@ class MainWindow(QtWidgets.QMainWindow):
                     conf["tree_item"].setText(1, display_str)
                     
                     # --- RESTAURĂM FORMA DE UNDĂ DREPTUNGHIULARĂ PENTRU DUTY CYCLES ---
-                    if "Duty" in name:
-                        period = 50
-                        threshold = (val / 100.0) * period
-                        pwm_wave = [100.0 if (x % period) < threshold else 0.0 for x in range(self.max_points)]
-                        conf["data"] = pwm_wave
-                        if name in self.active_plots:
-                            self.active_plots[name]["curve"].setData(pwm_wave)
+                    # if "Duty" in name:
+                    #     period = 50
+                    #     threshold = (val / 100.0) * period
+                    #     pwm_wave = [100.0 if (x % period) < threshold else 0.0 for x in range(self.max_points)]
+                    #     conf["data"] = pwm_wave
+                    #     if name in self.active_plots:
+                    #         self.active_plots[name]["curve"].setData(pwm_wave)
+                    # else:
+                    #     numeric_val = val if isinstance(val, (int, float)) else 0.0
+                    #     self.handle_rolling_buffer(name, numeric_val)
+                    
+                    conf["last"] = val if isinstance(val, (int, float)) else 0.0
+                    if "Duty" in name and self.pwm_mode == "wave":
+                        self._set_duty_wave(name, val)
+                        if self.cursor_x is not None:
+                            self.update_cursor_plot(name)
                     else:
                         numeric_val = val if isinstance(val, (int, float)) else 0.0
                         self.handle_rolling_buffer(name, numeric_val)
