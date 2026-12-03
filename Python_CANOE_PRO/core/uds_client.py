@@ -98,7 +98,7 @@ class UdsClient:
         with self._lock:
             return self._frames.get(header)
 
-    # ----------------------------------------------------------- requests
+    # ----------------------------------------------------------- requests   
     def request(self, payload, timeout=0.8, match=None):
         """Sends a request and returns the positive response packet. Raises UdsNegative / UdsTimeout."""
         with self.lock:

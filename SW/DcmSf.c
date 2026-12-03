@@ -254,7 +254,7 @@ static void Dcm_SendNegativeResponse(uint8_t sid, uint8_t nrc);
 /* DSP Service Processors */
 static void Dcm_Dsp_SessionControl(const uint8_t *req_ptr);
 static void Dcm_Dsp_EcuReset(const uint8_t *req_ptr);
-static void Dcm_Dsp_ClearFaultMem(void);
+static void Dcm_Dsp_ClearFaultMem(const uint8_t *req_ptr);
 static void Dcm_Dsp_ReadDtcInfo(const uint8_t *req_ptr);
 static void Dcm_Dsp_ReadDataByIdentifier(const uint8_t *req_ptr);
 static void Dcm_Dsp_WriteDataByIdentifier(const uint8_t *req_ptr);
@@ -299,7 +299,7 @@ void Dcm_ProcessRxPdu(const uint8_t *pdu_ptr)
             Dcm_Dsp_EcuReset(pdu_ptr);
             break;
         case UDS_SID_CLEAR_FAULT_MEM:
-            Dcm_Dsp_ClearFaultMem();
+            Dcm_Dsp_ClearFaultMem(pdu_ptr);
             break;
         case UDS_SID_READ_DTC_INFO:
             Dcm_Dsp_ReadDtcInfo(pdu_ptr);
@@ -380,12 +380,23 @@ static void Dcm_Dsp_EcuReset(const uint8_t *req_ptr)
 /**
  * Function name: Dcm_Dsp_ClearFaultMem
  */
-static void Dcm_Dsp_ClearFaultMem(void)
+static void Dcm_Dsp_ClearFaultMem(const uint8_t *req_ptr)
 {
-    /* Clear fault memory using DemSf */
-    Dem_ClearDiagnosticInformation();
-    
-    Dcm_SendPositiveResponse(UDS_SID_CLEAR_FAULT_MEM, NULL, 0U);
+	uint8_t sub_func_1 = req_ptr[1];
+	uint8_t sub_func_2 = req_ptr[2];
+	uint8_t sub_func_3 = req_ptr[3];
+
+	if (sub_func_1 != 0xFF | sub_func_2 != 0xFF | sub_func_3 != 0xFF)
+	{
+		Dcm_SendNegativeResponse(UDS_SID_CLEAR_FAULT_MEM, UDS_NRC_SUB_FUNCTION_NOT_SUPP);
+	}
+	else
+	{
+		/* Clear fault memory using DemSf */
+		Dem_ClearDiagnosticInformation();
+		
+		Dcm_SendPositiveResponse(UDS_SID_CLEAR_FAULT_MEM, NULL, 0U);
+	}
 }
 
 /**
@@ -398,6 +409,7 @@ static void Dcm_Dsp_ReadDtcInfo(const uint8_t *req_ptr)
     if (sub_func == 0x02U) /* reportDTCByStatusMask */
     {
         /* Handled by DemSf multi-frame response */
+		Dcm_SendPositiveResponse(UDS_SID_READ_DTC_INFO, &sub_func, 1U);
         Dem_ReportDTCByStatusMask();
     }
     else

@@ -7,13 +7,13 @@ from time import sleep
 #------------------------------------------------------------------------------<START>
 # *
 # *TC_ID: 008_DcDc_SwTest_DIAG_008
-# *TC_Name: [DcDc][SW][Diag][008][DcDc][SW][Diag]DcmSf_SID_0x19_ReadDTCInformation
+# *TC_Name: [DcDc][SW][Diag][008]DcmSf_SID_0x19_ReadDTCInformation
 # *TC_Function: DcDc_SwTest_DIAG_008_DcmSf_SID_0x19_ReadDTCInformation
 # *
 #-------------------------------------------------------------------------------------
 #
 @testcase("008_DcDc_SwTest_DIAG_008",
-          "[DcDc][SW][Diag][008][DcDc][SW][Diag]DcmSf_SID_0x19_ReadDTCInformation",
+          "[DcDc][SW][Diag][008]DcmSf_SID_0x19_ReadDTCInformation",
           tags=["SwT","[Diag|UDS|DcmSf]","SID:0x19"],
           req="SW-DCM-008")
 #

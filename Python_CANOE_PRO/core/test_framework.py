@@ -166,6 +166,25 @@ class Context:
             return self.check(e.nrc == nrc, what, f"expected NRC 0x{nrc:02X}, got 0x{e.nrc:02X}")
         return self.check(False, what, f"expected NRC 0x{nrc:02X}, but the ECU answered positively")
 
+    # ------------------------------------------------------------------ UDS request with report line
+    def send_and_check_raw_hex_request(self, payload, expect, what, timeout=0.8):
+        """
+        Sends a raw UDS request and compares the answer with the expected bytes.
+        payload  request bytes, e.g. [0x19, 0x01, 0xFF]
+        expect   expected response start, e.g. [0x62, 0xF1, 0x86, 0x01] or a negative [0x7F, 0x19, 0x12]
+        PASS when the response starts with the expected bytes.
+        """
+        payload, expect = list(payload), list(expect)
+        req_txt = " ".join(f"{b:02X}" for b in payload)
+        exp_txt = " ".join(f"{b:02X}" for b in expect)
+        try:
+            pkt = self.ecu.uds.request(payload, timeout=timeout)
+            got = list(pkt[:len(expect)])
+        except UdsNegative as e:
+            got = [0x7F, e.sid, e.nrc]
+        got_txt = " ".join(f"{b:02X}" for b in got)
+        return self.check(got == expect, f"{what} [{req_txt}]", f"expected {exp_txt}, got {got_txt}")
+    
     # ------------------------------------------------------------------ UDS read with report line
     def read_did(self, did, size, name=""):
         """
