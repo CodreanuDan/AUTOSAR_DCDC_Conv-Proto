@@ -12,6 +12,7 @@
 #include "CoolingEvents.h"
 #include "SafetyEvents.h"
 #include "StimSf.h"
+#include "GwCmdSf.h"
 
 /*******************************************************
  *            START OF VARIABLE DEFINITIONS
@@ -45,7 +46,10 @@ DTC_StatusType g_dtc_table[] = {
 	{ 0x1A0173U, DEM_STATUS_OK, DTC_STATUS_MISSING, 0U, 0U, ADC_CH_VIN,  	  DemSf_Monitor_Safety, 		  SAFE_CAUSE_OVERVOLT_IN },
 	{ 0x1A0174U, DEM_STATUS_OK, DTC_STATUS_MISSING, 0U, 0U, ADC_CH_VIN,  	  DemSf_Monitor_Safety, 		  SAFE_CAUSE_UNDERVOLT_IN },
 	{ 0x1A0175U, DEM_STATUS_OK, DTC_STATUS_MISSING, 0U, 0U, ADC_CH_VOUT, 	  DemSf_Monitor_Safety, 		  SAFE_CAUSE_OVERVOLT_OUT },
-	{ 0x1A0176U, DEM_STATUS_OK, DTC_STATUS_MISSING, 0U, 0U, ADC_CH_VIN,  	  DemSf_Monitor_Safety, 		  SAFE_CAUSE_OVERVOLT_IN_CRIT }
+	{ 0x1A0176U, DEM_STATUS_OK, DTC_STATUS_MISSING, 0U, 0U, ADC_CH_VIN,  	  DemSf_Monitor_Safety, 		  SAFE_CAUSE_OVERVOLT_IN_CRIT },
+	{ 0x1A0180U, DEM_STATUS_OK, DTC_STATUS_MISSING, 0U, 0U, DEM_FF_SRC_SETPT, DemSf_Monitor_GwCmd, 		  GWCMD_FLT_TIMEOUT },     /* master command timeout */
+	{ 0x1A0181U, DEM_STATUS_OK, DTC_STATUS_MISSING, 0U, 0U, DEM_FF_SRC_SETPT, DemSf_Monitor_GwCmd, 		  GWCMD_FLT_ALIVE },       /* master alive counter error */
+	{ 0x1A0182U, DEM_STATUS_OK, DTC_STATUS_MISSING, 0U, 0U, DEM_FF_SRC_SETPT, DemSf_Monitor_GwCmd, 		  GWCMD_FLT_CHECKSUM }     /* master checksum error */
 };
 
 /* Dynamic calculation of total registered DTCs */
@@ -138,6 +142,13 @@ uint8_t DemSf_Monitor_Safety(uint8_t param, uint8_t mode)
     return ((Rte_Read_SafetyCauses() & mode) != 0U) ? 1U : 0U;
 }
 
+/* param = freeze source (unused here), mode = GWCMD_FLT_* bit to test */
+uint8_t DemSf_Monitor_GwCmd(uint8_t param, uint8_t mode)
+{
+    (void)param;
+    return ((GwCmd_GetFaultFlags() & mode) != 0U) ? 1U : 0U;
+}
+
 /* Helper function to combine freeze frame data from adc and from cooling faults */
 static uint16_t Dem_GetFreezeValue(uint8_t src)
 {
@@ -153,6 +164,7 @@ static uint16_t Dem_GetFreezeValue(uint8_t src)
         case DEM_FF_SRC_TEMP:  return (uint16_t)Rte_Read_AmbTemp();
         case DEM_FF_SRC_LEVEL: return (uint16_t)Rte_Read_CoolantLevelRaw();
         case DEM_FF_SRC_FAN:   return (uint16_t)Rte_Read_FanDuty();
+		case DEM_FF_SRC_SETPT: return (uint16_t)Rte_Read_PidTargetSetpoint();
         default:               return 0U;
     }
 }

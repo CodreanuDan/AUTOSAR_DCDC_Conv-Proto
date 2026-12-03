@@ -23,4 +23,5 @@ class ConfigLoader:
             "dtc_table": cfg.get("DTC_Table", {}),
             "bzd": cfg.get("BZD_Table", []),
             "read_dids": cfg.get("Read_DID_Table", []),
+            "rx_frames": cfg.get("Rx_Frame_Table", []), 
         }

@@ -27,6 +27,7 @@
 #include "I2cSf.h"
 #include "Sht21Sf.h"
 #include "ParamHdl.h"
+#include "GwCmdSf.h"
 
 /*******************************************************
  *            START OF VARIABLE DEFINITIONS
@@ -108,6 +109,7 @@ void EcuM_Init(void)
 	ParamHdl_Init();      /* after NvM: coding defaults to RTE (RecoveryMode, FanMode) */
 
     /* 6. Initialize Communication and Diagnostic Modules */
+	GwCmd_Init();         /* master command supervision: state cleared before the first frame can arrive */
     Uart_Init(DEFAULT_BAUD_RATE);
     Dcm_Init();
 

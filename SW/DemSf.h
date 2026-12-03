@@ -47,6 +47,7 @@ extern "C" {
 #define DEM_FF_SRC_TEMP   0x80U
 #define DEM_FF_SRC_LEVEL  0x81U
 #define DEM_FF_SRC_FAN    0x82U
+#define DEM_FF_SRC_SETPT  0x83U     /* setpoint at the time of the master fault */
 
 /**
  * @brief DTC Event Record Structure
@@ -66,7 +67,7 @@ typedef struct {
  *            EXTERNAL GLOBAL VARIABLES
  *******************************************************/
 
-#define TOTAL_DTCS_MAX 24U
+#define TOTAL_DTCS_MAX 30U
 extern DTC_StatusType g_dtc_table[];
 
 /*******************************************************
@@ -108,6 +109,8 @@ uint8_t DemSf_Monitor_ElectricalFaults(uint8_t param, uint8_t mode);
 uint8_t DemSf_Monitor_Cooling(uint8_t param, uint8_t mode);
 
 uint8_t DemSf_Monitor_Safety(uint8_t param, uint8_t mode);
+
+uint8_t DemSf_Monitor_GwCmd(uint8_t param, uint8_t mode);
 
 /**
  * Function name: Dem_ClearDiagnosticInformation

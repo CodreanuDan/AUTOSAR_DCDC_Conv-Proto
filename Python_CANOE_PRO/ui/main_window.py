@@ -8,6 +8,7 @@ from core.uds_client import UdsClient
 from ui.coding_tab import CodingTab
 from ui.panel_tab import PanelTab
 from ui.tests_tab import TestsTab
+from ui.master_tab import MasterTab
 from core.signals import short_name
 import os
 import time
@@ -142,6 +143,7 @@ class MainWindow(QtWidgets.QMainWindow):
         # --- shared UDS client (used by Panel, Coding and later the test runner) ---
         headers = {int(f["header_hex"], 16) for f in self.config["frames"]}
         self.uds = UdsClient(self.send_uds_payload_raw, headers, self.config["nrc_dict"])
+        self.uds.send_raw = self.send_raw_frame
         self.uds_tx.connect(self._log_uds_tx)
         
         # --- TAB 0: MAIN PANEL ---
@@ -705,9 +707,14 @@ class MainWindow(QtWidgets.QMainWindow):
         self.coding_tab = CodingTab(self.config, self.uds)
         self.main_tabs.addTab(self.coding_tab, "Coding")
         
+        # --- TAB I: Master PDU Sim ---
+        self.master_tab = MasterTab(self.config, self.uds)
+        self.main_tabs.addTab(self.master_tab, "Master")
+        
         # --- TAB H: Test Automation ---
         self.tests_tab = TestsTab(self.config, self.uds, self.panel_tab)
         self.main_tabs.addTab(self.tests_tab, "Tests")
+        
 
         ############################################################################################################################
         self.rebuild_plots()
@@ -1227,8 +1234,17 @@ class MainWindow(QtWidgets.QMainWindow):
         written = self.reader.ser.write(packet)
         self.reader.ser.flush()
         self.reader.add_traffic(written)
-        if payload[0] not in (0xB0, 0xB1):
+        if payload[0] not in (0xB0, 0xB1, 0xC0):
             self.uds_tx.emit(bytes(payload))
+        return True
+    
+    def send_raw_frame(self, frame):
+        """Thread-safe: sends 12 bytes unchanged (no checksum added). Used for the checksum error injection."""
+        if not (self.reader and getattr(self.reader, "ser", None) and self.reader.ser.is_open):
+            return False
+        written = self.reader.ser.write(bytes(frame))
+        self.reader.ser.flush()
+        self.reader.add_traffic(written)
         return True
     
     def _log_uds_tx(self, payload):

@@ -20,61 +20,63 @@ APP=mksketch
 CC=avr-gcc
 ASM=avr-gcc
 LD=avr-gcc
-#  C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/Debug.elf: TOOL=LD
+#  C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/Debug.elf: TOOL=LD
 #  Post: avr-objcopy -O ihex -R .eeprom "./Debug.elf" "./Debug.hex"
 #  Post: avr-objcopy -j .eeprom --set-section-flags=.eeprom="alloc,load" --change-section-lma .eeprom=0 --no-change-warnings -O ihex "./Debug.elf" "./Debug.eep" || exit 0 
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/main.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/main.cpp: TOOL=APP
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/main.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/main.cpp: TOOL=APP
 #        Post: make -f arduino/Makefile all
-#           C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/main.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/AdcSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/AdcSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/ComSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/ComSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/DcmSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/DcmSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/DemSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/DemSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/DioSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/DioSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/EcuM.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/EcuM.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/GptSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/GptSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/IoHwAb.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/IoHwAb.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/NvM.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/NvM.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/PduR.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/PduR.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/PortSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/PortSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/PwmSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/PwmSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/Rte.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/Rte.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/SWC_PidController.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/SWC_PidController.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/SWC_SensorMeasurement.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/SWC_SensorMeasurement.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/UartSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/UartSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/WdgSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/WdgSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/I2cSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/I2cSf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/Sht21Sf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/Sht21Sf.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/SWC_CoolingCtrl.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/SWC_CoolingCtrl.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/SWC_SafetyMonitor.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/SWC_SafetyMonitor.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/ParamHdl.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/ParamHdl.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/SWC_RoutineCtrl.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/SWC_RoutineCtrl.c
-#     C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/ARDUINO UNO/Debug/StimSf.o: TOOL=CC
-#        C:/Users/dan/AppData/Local/Temp/VSM Studio/6ee33ca743c049d7954c537d576a5d79/Arduino Uno/StimSf.c
+#           C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/main.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/AdcSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/AdcSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/ComSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/ComSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/DcmSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/DcmSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/DemSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/DemSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/DioSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/DioSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/EcuM.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/EcuM.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/GptSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/GptSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/IoHwAb.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/IoHwAb.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/NvM.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/NvM.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/PduR.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/PduR.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/PortSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/PortSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/PwmSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/PwmSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/Rte.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/Rte.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/SWC_PidController.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/SWC_PidController.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/SWC_SensorMeasurement.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/SWC_SensorMeasurement.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/UartSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/UartSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/WdgSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/WdgSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/I2cSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/I2cSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/Sht21Sf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/Sht21Sf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/SWC_CoolingCtrl.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/SWC_CoolingCtrl.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/SWC_SafetyMonitor.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/SWC_SafetyMonitor.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/ParamHdl.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/ParamHdl.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/SWC_RoutineCtrl.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/SWC_RoutineCtrl.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/StimSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/StimSf.c
+#     C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/ARDUINO UNO/Debug/GwCmdSf.o: TOOL=CC
+#        C:/Users/dan/AppData/Local/Temp/VSM Studio/b5e8b3dbd52e4acdb6926db3bbc4e82f/Arduino Uno/GwCmdSf.c
 
 # Build tree:
 all:	Debug
@@ -82,8 +84,8 @@ all:	Debug
 Debug:	Debug.elf
 	avr-size "Debug.ELF"
 
-Debug.elf:	main.o AdcSf.o ComSf.o DcmSf.o DemSf.o DioSf.o EcuM.o GptSf.o IoHwAb.o NvM.o PduR.o PortSf.o PwmSf.o Rte.o SWC_PidController.o SWC_SensorMeasurement.o UartSf.o WdgSf.o I2cSf.o Sht21Sf.o SWC_CoolingCtrl.o SWC_SafetyMonitor.o ParamHdl.o SWC_RoutineCtrl.o StimSf.o 
-	$(LD) $(LDFLAGS)  -o "./Debug.elf" "main.o" "AdcSf.o" "ComSf.o" "DcmSf.o" "DemSf.o" "DioSf.o" "EcuM.o" "GptSf.o" "IoHwAb.o" "NvM.o" "PduR.o" "PortSf.o" "PwmSf.o" "Rte.o" "SWC_PidController.o" "SWC_SensorMeasurement.o" "UartSf.o" "WdgSf.o" "I2cSf.o" "Sht21Sf.o" "SWC_CoolingCtrl.o" "SWC_SafetyMonitor.o" "ParamHdl.o" "SWC_RoutineCtrl.o" "StimSf.o" arduino/arduino.a -lm
+Debug.elf:	main.o AdcSf.o ComSf.o DcmSf.o DemSf.o DioSf.o EcuM.o GptSf.o IoHwAb.o NvM.o PduR.o PortSf.o PwmSf.o Rte.o SWC_PidController.o SWC_SensorMeasurement.o UartSf.o WdgSf.o I2cSf.o Sht21Sf.o SWC_CoolingCtrl.o SWC_SafetyMonitor.o ParamHdl.o SWC_RoutineCtrl.o StimSf.o GwCmdSf.o 
+	$(LD) $(LDFLAGS)  -o "./Debug.elf" "main.o" "AdcSf.o" "ComSf.o" "DcmSf.o" "DemSf.o" "DioSf.o" "EcuM.o" "GptSf.o" "IoHwAb.o" "NvM.o" "PduR.o" "PortSf.o" "PwmSf.o" "Rte.o" "SWC_PidController.o" "SWC_SensorMeasurement.o" "UartSf.o" "WdgSf.o" "I2cSf.o" "Sht21Sf.o" "SWC_CoolingCtrl.o" "SWC_SafetyMonitor.o" "ParamHdl.o" "SWC_RoutineCtrl.o" "StimSf.o" "GwCmdSf.o" arduino/arduino.a -lm
 	avr-objcopy -O ihex -R .eeprom "./Debug.elf" "./Debug.hex"
 	avr-objcopy -j .eeprom --set-section-flags=.eeprom="alloc,load" --change-section-lma .eeprom=0 --no-change-warnings -O ihex "./Debug.elf" "./Debug.eep" || exit 0 
 
@@ -166,6 +168,9 @@ SWC_RoutineCtrl.o:	../SWC_RoutineCtrl.c
 StimSf.o:	../StimSf.c 
 	$(CC) $(CCFLAGS)  -o "StimSf.o" -c "../StimSf.c"
 
+GwCmdSf.o:	../GwCmdSf.c 
+	$(CC) $(CCFLAGS)  -o "GwCmdSf.o" -c "../GwCmdSf.c"
+
 # bootloader - attach bootloader to the firmware
 bootloader:
 	avr-objcopy -O ihex -R .eeprom "./Debug.elf" "./Debug.hex"
@@ -198,6 +203,7 @@ tidy:
 	rm -rf ./ParamHdl.d
 	rm -rf ./SWC_RoutineCtrl.d
 	rm -rf ./StimSf.d
+	rm -rf ./GwCmdSf.d
 	-make -f arduino/Makefile tidy
 
 # cleanup - delete all generated files
@@ -229,4 +235,5 @@ clean:	tidy
 	rm -rf ParamHdl.o
 	rm -rf SWC_RoutineCtrl.o
 	rm -rf StimSf.o
+	rm -rf GwCmdSf.o
 	-make -f arduino/Makefile clean

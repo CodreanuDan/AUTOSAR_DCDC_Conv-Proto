@@ -76,6 +76,7 @@ class UdsClient:
         self.lock = threading.RLock()     # serialises whole operations (panel action / coding run / test step)
         self._frames = {}                 # header -> (monotonic time, packet)
         self._dem = None                  # list while a 19 02 read is collecting
+        self.send_raw = None              # set by the transport; sends a complete 12-byte frame as it is
 
     def set_log(self, log):
         """Sets (or clears with None) the trace callback. It is called from the worker thread."""
@@ -307,6 +308,7 @@ class SerialUdsLink:
         self._ser = serial.Serial(port, baudrate, timeout=0.05)
         self._running = True
         self.client = UdsClient(self._send, frame_headers, nrc_dict, log)
+        self.client.send_raw = self.send_raw
         self._thread = threading.Thread(target=self._reader, daemon=True)
         self._thread.start()
 
@@ -315,6 +317,12 @@ class SerialUdsLink:
         self._ser.flush()
         return True
 
+    def send_raw(self, frame):
+        """Sends 12 bytes as they are (no checksum added), for the error-injection tests."""
+        self._ser.write(frame)
+        self._ser.flush()
+        return True
+    
     def _reader(self):
         buf = bytearray()
         while self._running:

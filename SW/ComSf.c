@@ -20,6 +20,7 @@
 #include "EcuM.h"
 #include "DcmSf.h"
 #include "StimSf.h"
+#include "GwCmdSf.h"
 
 /*******************************************************
  *            START OF VARIABLE DEFINITIONS
@@ -131,6 +132,12 @@ void Com_MainFunction_Rx(void)
             }
             else 
             {
+                /* Invalid checksum: the master command frame is supervised, report it before the realignment */
+                if (rx_frame[0] == GWCMD_FRAME_ID)
+                {
+                    GwCmd_ChecksumError();
+                }
+
                 /* Invalid checksum: Drop 1 byte to attempt realignment */
                 (void)Uart_RxByte();
             }

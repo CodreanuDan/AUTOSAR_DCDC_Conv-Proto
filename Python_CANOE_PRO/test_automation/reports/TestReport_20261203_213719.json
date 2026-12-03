@@ -1,0 +1,1812 @@
+{
+ "project": "DCDC_AnalyzerPro_DiagnosticDebug_Cfg3",
+ "started": 1796330239.1187634,
+ "summary": {
+  "PASS": 11,
+  "FAIL": 0,
+  "ERROR": 0,
+  "SKIP": 0,
+  "ABORTED": 0
+ },
+ "tests": [
+  {
+   "id": "001_DcDc_SwTest_DIAG_001",
+   "title": "[DcDc][SW][Diag][001]DcmSf_SID_0x10_DiagSesCtrl_SwitchBetweenDefaultAndExtendedSession",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x10"
+   ],
+   "req": "SW-DCM-001",
+   "status": "PASS",
+   "duration": 19.57,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1.1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.21,
+     "step",
+     "PreCond 1.2: Check KL.15 State"
+    ],
+    [
+     5.21,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.21,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.21,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.28,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.6,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.6,
+     "step",
+     "STEP 1: Check Active Diagnositc Session, Expected Session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.72,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.72,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.72,
+     "step",
+     "STEP 2: Switch to EXTENED Session, send diagnositic request 0x10 0x03"
+    ],
+    [
+     6.92,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x03]  (expected 3, got 3)"
+    ],
+    [
+     6.92,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x03  (SG_safetyInfo_1_Session_ = 3)"
+    ],
+    [
+     6.92,
+     "step",
+     "STEP 3: Switch to DEFAULT Session, send diagnositic request 0x10 0x01"
+    ],
+    [
+     7.05,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     7.15,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (SG_safetyInfo_1_Session_ = 1)"
+    ],
+    [
+     7.15,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     8.24,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     8.63,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     8.63,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     18.91,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     18.91,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     18.91,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "002_DcDc_SwTest_DIAG_002",
+   "title": "[DcDc][SW][Diag][002]DcmSf_SID_0x10_DiagSesCtrl_Unsupported_Session_SubFunction",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x10"
+   ],
+   "req": "SW-DCM-002",
+   "status": "PASS",
+   "duration": 19.23,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.27,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.27,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.27,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.27,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.37,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.74,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.74,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.81,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.81,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.81,
+     "step",
+     "STEP 2: Send Diagnostic request 0x01 0x02 -> Expected Negative response 0x7F 0x10 0x12 (Sub-Function Not Supported)"
+    ],
+    [
+     6.87,
+     "pass",
+     "10 02 -> sub-function not supported  (expected NRC 0x12, got 0x12)"
+    ],
+    [
+     6.94,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.94,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.94,
+     "step",
+     "STEP 3: Send Diagnostic request 0x01 0x00 -> Expected Negative response 0x7F 0x10 0x12 (Sub-Function Not Supported)"
+    ],
+    [
+     7.01,
+     "pass",
+     "10 00 -> sub-function not supported  (expected NRC 0x12, got 0x12)"
+    ],
+    [
+     7.14,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     7.14,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     7.14,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     8.23,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     8.58,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     8.58,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     18.85,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     18.85,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     18.85,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "005_DcDc_SwTest_DIAG_005",
+   "title": "[DcDc][SW][Diag][005]DcmSf_SID_0x11_EcuReset_EcuReturnsToDefaultSessionAfterReset",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x11"
+   ],
+   "req": "SW-DCM-005",
+   "status": "PASS",
+   "duration": 38.76,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.2,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.2,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.2,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.2,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.31,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.62,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.62,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.67,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     8.67,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     8.67,
+     "step",
+     "STEP 2.1: Switch to EXTENED Session, send diagnositic request 0x10 0x03"
+    ],
+    [
+     8.8,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x03]  (expected 3, got 3)"
+    ],
+    [
+     8.8,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x03  (SG_safetyInfo_1_Session_ = 3)"
+    ],
+    [
+     8.8,
+     "step",
+     "STEP 2.2: Send send diagnositic request (0x11 0x02 :UDS key off/on Reset) -> Expect Reset cause 4 (key off/on Reset)"
+    ],
+    [
+     13.69,
+     "pass",
+     "Request: 22 01 30 (LastResetCause) -> Pos.Resp [62 01 30 04]"
+    ],
+    [
+     13.69,
+     "pass",
+     "Reset cause readable"
+    ],
+    [
+     13.69,
+     "pass",
+     "reset cause = UDS key off/on Reset  (expected 4, got 4)"
+    ],
+    [
+     13.69,
+     "step",
+     "STEP 2.3: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     13.76,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     13.76,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     13.76,
+     "step",
+     "STEP 3.1: Switch to EXTENED Session, send diagnositic request 0x10 0x03"
+    ],
+    [
+     13.9,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x03]  (expected 3, got 3)"
+    ],
+    [
+     14.05,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x03  (SG_safetyInfo_1_Session_ = 3)"
+    ],
+    [
+     14.05,
+     "step",
+     "STEP 3.2: Send send diagnositic request (0x11 0x01 :UDS Hard Reset) -> Expect Reset cause 5 (Hard Reset)"
+    ],
+    [
+     26.8,
+     "pass",
+     "Request: 22 01 30 (LastResetCause) -> Pos.Resp [62 01 30 05]"
+    ],
+    [
+     26.8,
+     "pass",
+     "reset cause = UDS Hard Reset  (expected 5, got 5)"
+    ],
+    [
+     26.8,
+     "step",
+     "STEP 3.3: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     26.86,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     26.86,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     26.86,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     27.93,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     28.29,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     28.29,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     38.43,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     38.43,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     38.43,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "011_DcDc_SwTest_DIAG_011",
+   "title": "[DcDc][SW][Diag][011]DcmSf_SID_0x14_ClearDTCInformation",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x19"
+   ],
+   "req": "SW-DCM-011",
+   "status": "PASS",
+   "duration": 26.81,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.24,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.24,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.24,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.24,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.33,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.71,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.71,
+     "info",
+     "PreCond 3: Ensure Relays are turned off, if not shut relys OFF"
+    ],
+    [
+     6.83,
+     "pass",
+     "SG_actInfo_1_RelInStat__ = OFF  (SG_actInfo_1_RelInStat__ = 0)"
+    ],
+    [
+     6.83,
+     "pass",
+     "SG_actInfo_1_RelInStat__ = OFF  (SG_actInfo_1_RelInStat__ = 0)"
+    ],
+    [
+     6.83,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.89,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.89,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.89,
+     "step",
+     "STEP 2: Switch to EXTENED Session, send diagnositic request 0x10 0x03"
+    ],
+    [
+     7.09,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x03]  (expected 3, got 3)"
+    ],
+    [
+     7.24,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x03  (SG_safetyInfo_1_Session_ = 3)"
+    ],
+    [
+     7.24,
+     "step",
+     "STEP 3: Overwrite current input voltage with value 8V (<9V), Exp. result: DTC 0x1A0174: P1A74, Vin_UNDERVOLTAGE, status byte 2- ACTIVE is triggerd & present in Fault memory"
+    ],
+    [
+     7.24,
+     "info",
+     "Vin= 14.046247109714537V"
+    ],
+    [
+     7.24,
+     "info",
+     "Apply overide, wait 3s for the overide to be applied"
+    ],
+    [
+     7.53,
+     "pass",
+     "override active  (SG_actInfo_1_OverrideMask_ = 1)"
+    ],
+    [
+     10.53,
+     "info",
+     "Vin= 8.643844375208946V"
+    ],
+    [
+     10.53,
+     "info",
+     "Wait 5s for DTC 0x1A0174 to qualify"
+    ],
+    [
+     15.88,
+     "pass",
+     "DTC 0x1A0174 is present in the fault memory  ({'0x1A0174': 2})"
+    ],
+    [
+     15.88,
+     "pass",
+     "Service 0x19 Returns expected data: {'0x1A0174': 2}, No other DTC is stored  (expected 1, got 1 - {'0x1A0174': 2})"
+    ],
+    [
+     15.88,
+     "pass",
+     "DTC 0x1A0174 status is CONFIRMED (0x02)  (expected 2, got 2)"
+    ],
+    [
+     15.88,
+     "step",
+     "STEP 5: Clear Fault Memory (14 FF FF FF), Exp. result: DTC 0x1A0174: P1A74, Vin_UNDERVOLTAGE, status byte 2- ACTIVE is triggerd & present in Fault memory"
+    ],
+    [
+     15.88,
+     "info",
+     "Send HEX request [20, 255, 255, 255] (ClearDTCInformation) , Exp. result Positive Response ([84])"
+    ],
+    [
+     15.95,
+     "pass",
+     "ClearDTCInformation is answered positively [14 FF FF FF]  (expected 54, got 54)"
+    ],
+    [
+     16.95,
+     "info",
+     "Check Fault Memory"
+    ],
+    [
+     17.36,
+     "pass",
+     "Service 0x19 Returns expected data: {}, No DTC is stored  (expected 0, got 0 - {})"
+    ],
+    [
+     17.36,
+     "step",
+     "STEP 4: Release overide, Exp. result: DTC 0x1A0174: P1A74, Vin_UNDERVOLTAGE, status byte 1- PASSIVE is present in fault memory"
+    ],
+    [
+     18.17,
+     "pass",
+     "ECU released the sensors on its own  (SG_actInfo_1_OverrideMask_ = 0)"
+    ],
+    [
+     18.17,
+     "info",
+     "Wait 5s for DTC 0x1A0174 to change status"
+    ],
+    [
+     23.51,
+     "pass",
+     "DTC 0x1A0174 is present in the fault memory  ({'0x1A0174': 1})"
+    ],
+    [
+     23.51,
+     "pass",
+     "Service 0x19 Returns expected data: {'0x1A0174': 1}, No other DTC is stored  (expected 1, got 1 - {'0x1A0174': 1})"
+    ],
+    [
+     23.51,
+     "pass",
+     "DTC 0x1A0174 status is PASSIVE (0x01)  (expected 1, got 1)"
+    ],
+    [
+     23.51,
+     "step",
+     "STEP 5: Clear Fault Memory (14 FF FF FF), Exp. result: DTC 0x1A0174: P1A74, Vin_UNDERVOLTAGE, is not present in fault memory"
+    ],
+    [
+     23.51,
+     "info",
+     "Send HEX request [20, 255, 255, 255] (ClearDTCInformation) , Exp. result Positive Response ([84])"
+    ],
+    [
+     23.56,
+     "pass",
+     "ClearDTCInformation is answered positively [14 FF FF FF]  (expected 54, got 54)"
+    ],
+    [
+     24.56,
+     "info",
+     "Check Fault Memory"
+    ],
+    [
+     24.87,
+     "pass",
+     "Service 0x19 Returns expected data: {}, No DTC is stored  (expected 0, got 0 - {})"
+    ],
+    [
+     24.87,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     25.93,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     26.27,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     26.27,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     26.46,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     26.46,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     26.46,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "010_DcDc_SwTest_DIAG_010",
+   "title": "[DcDc][SW][Diag][009]DcmSf_SID_0x14_ClearDTCInformation_PositiveNegativeResponse",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x14"
+   ],
+   "req": "SW-DCM-010",
+   "status": "PASS",
+   "duration": 8.94,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.19,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.19,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.19,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.19,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.27,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.63,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.63,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.69,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.69,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.69,
+     "step",
+     "STEP 2: Send HEX request [20, 255, 255, 255] (ClearDTCInformation) , Exp. result Positive Response ([84])"
+    ],
+    [
+     6.75,
+     "pass",
+     "ClearDTCInformation is answered positively [14 FF FF FF]  (expected 54, got 54)"
+    ],
+    [
+     6.75,
+     "step",
+     "STEP 3: Send HEX request [20, 250, 191, 9], Exp. result Negative Response ([127, 20, 18]) - NRC 18 (Sub-Function Not Supported)"
+    ],
+    [
+     6.81,
+     "pass",
+     "Wrong sub-function is rejected [14 FA BF 09]  (expected 7F 14 12, got 7F 14 12)"
+    ],
+    [
+     6.81,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     7.88,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     8.23,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     8.23,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     8.52,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     8.52,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     8.52,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "008_DcDc_SwTest_DIAG_008",
+   "title": "[DcDc][SW][Diag][008]DcmSf_SID_0x19_ReadDTCInformation",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x19"
+   ],
+   "req": "SW-DCM-008",
+   "status": "PASS",
+   "duration": 25.39,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.16,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.16,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.16,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.16,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.26,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.55,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.55,
+     "info",
+     "PreCond 3: Ensure Relays are turned off, if not shut relys OFF"
+    ],
+    [
+     6.72,
+     "pass",
+     "SG_actInfo_1_RelInStat__ = OFF  (SG_actInfo_1_RelInStat__ = 0)"
+    ],
+    [
+     6.72,
+     "pass",
+     "SG_actInfo_1_RelInStat__ = OFF  (SG_actInfo_1_RelInStat__ = 0)"
+    ],
+    [
+     6.72,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.81,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.81,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.81,
+     "step",
+     "STEP 2: Switch to EXTENED Session, send diagnositic request 0x10 0x03"
+    ],
+    [
+     6.93,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x03]  (expected 3, got 3)"
+    ],
+    [
+     7.24,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x03  (SG_safetyInfo_1_Session_ = 3)"
+    ],
+    [
+     7.24,
+     "step",
+     "STEP 3: Overwrite current input voltage with value 8V (<9V), Exp. result: DTC 0x1A0174: P1A74, Vin_UNDERVOLTAGE, status byte 2- ACTIVE is triggerd & present in Fault memory"
+    ],
+    [
+     7.24,
+     "info",
+     "Vin= 14.046247109714537V"
+    ],
+    [
+     7.24,
+     "info",
+     "Apply overide, wait 3s for the overide to be applied"
+    ],
+    [
+     7.52,
+     "pass",
+     "override active  (SG_actInfo_1_OverrideMask_ = 1)"
+    ],
+    [
+     10.52,
+     "info",
+     "Vin= 8.643844375208946V"
+    ],
+    [
+     10.52,
+     "info",
+     "Wait 5s for DTC 0x1A0174 to qualify"
+    ],
+    [
+     15.79,
+     "pass",
+     "DTC 0x1A0174 is present in the fault memory  ({'0x1A0174': 2})"
+    ],
+    [
+     15.79,
+     "pass",
+     "Service 0x19 Returns expected data: {'0x1A0174': 2}, No other DTC is stored  (expected 1, got 1 - {'0x1A0174': 2})"
+    ],
+    [
+     15.79,
+     "pass",
+     "DTC 0x1A0174 status is CONFIRMED (0x02)  (expected 2, got 2)"
+    ],
+    [
+     15.79,
+     "step",
+     "STEP 4: Release overide, Exp. result: DTC 0x1A0174: P1A74, Vin_UNDERVOLTAGE, status byte 1- PASSIVE is present in fault memory"
+    ],
+    [
+     16.7,
+     "pass",
+     "ECU released the sensors on its own  (SG_actInfo_1_OverrideMask_ = 0)"
+    ],
+    [
+     16.7,
+     "info",
+     "Wait 5s for DTC 0x1A0174 to change status"
+    ],
+    [
+     21.98,
+     "pass",
+     "DTC 0x1A0174 is present in the fault memory  ({'0x1A0174': 1})"
+    ],
+    [
+     21.98,
+     "pass",
+     "Service 0x19 Returns expected data: {'0x1A0174': 1}, No other DTC is stored  (expected 1, got 1 - {'0x1A0174': 1})"
+    ],
+    [
+     21.98,
+     "pass",
+     "DTC 0x1A0174 status is PASSIVE (0x01)  (expected 1, got 1)"
+    ],
+    [
+     21.98,
+     "step",
+     "STEP 5: Clear Fault Memory (14 FF FF FF), Exp. result: DTC 0x1A0174: P1A74, Vin_UNDERVOLTAGE, is not present in fault memory"
+    ],
+    [
+     21.98,
+     "info",
+     "Clear Fault Memory"
+    ],
+    [
+     23.11,
+     "info",
+     "Check Fault Memory"
+    ],
+    [
+     23.44,
+     "pass",
+     "Service 0x19 Returns expected data: {}, No DTC is stored  (expected 0, got 0 - {})"
+    ],
+    [
+     23.44,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     24.48,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     24.81,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     24.81,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     25.0,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     25.0,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     25.0,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "009_DcDc_SwTest_DIAG_009",
+   "title": "[DcDc][SW][Diag][009]DcmSf_SID_0x19_ReadDTCInformation_PositiveNegativeResponse",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x19"
+   ],
+   "req": "SW-DCM-009",
+   "status": "PASS",
+   "duration": 8.74,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.2,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.2,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.2,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.2,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.24,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.59,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.59,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.61,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.61,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.61,
+     "step",
+     "STEP 2: Check Fault Memory (19 02 FF), Exp. result Positive Response (59 02 00)"
+    ],
+    [
+     6.72,
+     "pass",
+     "Read DTC by status mask is answered positively [19 02 FF]  (expected 59 02 00, got 59 02 00)"
+    ],
+    [
+     6.72,
+     "step",
+     "STEP 3: Check Fault Memory with wrong request (19 01 FF), Exp. result Negative Response (7F 19 12) - NRC 0x12 (Sub-Function Not Supported)"
+    ],
+    [
+     6.8,
+     "pass",
+     "Wrong sub-function is rejected [19 01 FF]  (expected 7F 19 12, got 7F 19 12)"
+    ],
+    [
+     6.8,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     7.86,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     8.2,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     8.2,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     8.39,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     8.39,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     8.39,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "003_DcDc_SwTest_DIAG_003",
+   "title": "[DcDc][SW][Diag][003]DcmSf_SID_0x22_ReadDataByIdentifer_InDefaultSession",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x22"
+   ],
+   "req": "SW-DCM-003",
+   "status": "PASS",
+   "duration": 18.62,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.19,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.19,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.19,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.19,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.22,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.53,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.53,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.58,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.58,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.58,
+     "step",
+     "STEP 2: Try to read DIDs from the 2 categories: READ_WRITE_DID and READ_ONLY_DID:"
+    ],
+    [
+     6.65,
+     "pass",
+     "Request: 22 01 02 (VoutSet) -> Pos.Resp [62 01 02 18]"
+    ],
+    [
+     6.72,
+     "pass",
+     "Request: 22 F1 87 (PartNumber) -> Pos.Resp [62 F1 87 44 43 44 43 30 30 31]"
+    ],
+    [
+     6.72,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     7.79,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     8.12,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     8.12,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     18.21,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     18.21,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     18.21,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "006_DcDc_SwTest_DIAG_006",
+   "title": "[DcDc][SW][Diag][006]DcmSf_SID_0x22_ReadDataByIdentifer_PositiveNegativeResponse",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x22"
+   ],
+   "req": "SW-DCM-006",
+   "status": "PASS",
+   "duration": 18.88,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.25,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.25,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.25,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.25,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.28,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.59,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.59,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.65,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.65,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.65,
+     "step",
+     "STEP 2: Try to read DIDs from the 2 categories: READ_WRITE_DID and READ_ONLY_DID:"
+    ],
+    [
+     6.72,
+     "pass",
+     "Request: 22 01 02 (VoutSet) -> Pos.Resp [62 01 02 18]"
+    ],
+    [
+     6.78,
+     "pass",
+     "Request: 22 F1 87 (PartNumber) -> Pos.Resp [62 F1 87 44 43 44 43 30 30 31]"
+    ],
+    [
+     6.78,
+     "step",
+     "STEP 3: Try to read a non-existent DID 0xFFFF, expected negative response 0x7F 0x22 0x31 (Request Out Of Range)"
+    ],
+    [
+     6.84,
+     "pass",
+     "Request: 22 FF FF (N/A) -> Neg.Resp [7F 22 31]  (expected NRC 0x31, got 0x31)"
+    ],
+    [
+     6.84,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     7.94,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     8.23,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     8.23,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     18.46,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     18.46,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     18.46,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "004_DcDc_SwTest_DIAG_004",
+   "title": "[DcDc][SW][Diag][004]DcmSf_SID_0x2E_WriteDataByIdentifer_InDefaultSession",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x2E"
+   ],
+   "req": "SW-DCM-004",
+   "status": "PASS",
+   "duration": 19.09,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.25,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.25,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.25,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.25,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.31,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.64,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.64,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.7,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.7,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.7,
+     "info",
+     "DEFAULT Session: VoutSet is available to write"
+    ],
+    [
+     6.7,
+     "info",
+     "Try to write DID: 0102, VoutSet with another value than the current one (DID data + 1), Expected to PASS"
+    ],
+    [
+     6.7,
+     "step",
+     "STEP 2.1: Read DID: 0102, VoutSet, send Hex Request 0x22 0102, expected positive response 0x62 <0x0102> <Data>"
+    ],
+    [
+     6.76,
+     "pass",
+     "Request: 22 01 02 (VoutSet) -> Pos.Resp [62 01 02 18]"
+    ],
+    [
+     6.76,
+     "info",
+     "DID <0102> data: 24"
+    ],
+    [
+     6.76,
+     "step",
+     "STEP 2.2: Write DID: 0102, VoutSet, send Hex Request 0x2E 0102, with payload 25 expected positive response 0x6E <0x0102> <Data>"
+    ],
+    [
+     6.85,
+     "pass",
+     "SID 0x2E for DID:0102, is working in DEFAULT Session"
+    ],
+    [
+     6.95,
+     "pass",
+     "Request: 22 01 02 (VoutSet) -> Pos.Resp [62 01 02 19]"
+    ],
+    [
+     6.95,
+     "pass",
+     "DID readable after the write"
+    ],
+    [
+     6.95,
+     "pass",
+     "DID <0102> holds the written value  (expected 25, got 25)"
+    ],
+    [
+     6.95,
+     "step",
+     "STEP 2.3: Write DID: 0102, VoutSet, send Hex Request 0x2E 0102, with original payload 24 expected positive response 0x6E <0x0102> <Data>"
+    ],
+    [
+     7.01,
+     "pass",
+     "SID 0x2E for DID:0102, is working in DEFAULT Session"
+    ],
+    [
+     7.01,
+     "pass",
+     "DID readable after the write"
+    ],
+    [
+     7.01,
+     "pass",
+     "DID <0102> holds the written value  (expected 25, got 25)"
+    ],
+    [
+     7.01,
+     "info",
+     "DEFAULT Session: PidCtDsbl is gated to write"
+    ],
+    [
+     7.01,
+     "info",
+     "Try to write DID: 0103, PidCtDsbl with value 1 (current 0), Expected to FAIL"
+    ],
+    [
+     7.01,
+     "step",
+     "STEP 3.1: Read DID: 0103, PidCtDsbl, send Hex Request 0x22 0103, expected positive response 0x62 <0x0103> <Data>"
+    ],
+    [
+     7.08,
+     "pass",
+     "Request: 22 01 03 (PidCtDsbl) -> Pos.Resp [62 01 03 00]"
+    ],
+    [
+     7.08,
+     "info",
+     "DID <0103> data: b'\\x00'"
+    ],
+    [
+     7.08,
+     "pass",
+     "DID <0103> holds the written value  (expected 0, got 0)"
+    ],
+    [
+     7.08,
+     "step",
+     "STEP 3.2: Write DID: 0103, PidCtDsbl, send Hex Request 0x2E 0103, with payload 1 expected negative response 0x7F <0x0103> NRC:7F (Service Not Supported In Active Session)"
+    ],
+    [
+     7.15,
+     "pass",
+     "Hex Request 0x2E {did:04X} with payload 1 in default session -> NRC:7F (Service Not Supported In Active Session)  (expected NRC 0x7F, got 0x7F)"
+    ],
+    [
+     7.15,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     8.2,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     8.58,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     8.58,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     18.73,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     18.73,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     18.73,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  },
+  {
+   "id": "007_DcDc_SwTest_DIAG_007",
+   "title": "[DcDc][SW][Diag][007]DcmSf_SID_0x2E_WriteDataByIdentifer_PositiveNegativeResponse",
+   "tags": [
+    "SwT",
+    "[Diag|UDS|DcmSf]",
+    "SID:0x2E"
+   ],
+   "req": "SW-DCM-007",
+   "status": "PASS",
+   "duration": 19.0,
+   "entries": [
+    [
+     0.0,
+     "step",
+     "PreCond 1: Turn KL.15 ON, wait 5 sec. for EcuM_Init"
+    ],
+    [
+     5.24,
+     "step",
+     "PreCond 1.1: Check KL.15 State"
+    ],
+    [
+     5.24,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x01 (ON)  (SG_actInfo_1_Kl15State_ = 1)"
+    ],
+    [
+     5.24,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x01 (RUN)  (SG_actInfo_1_EcuMState_ = 1)"
+    ],
+    [
+     5.24,
+     "step",
+     "PreCond 2.1: Clear Fault Memory"
+    ],
+    [
+     6.31,
+     "step",
+     "PreCond 2.2: Check Fault Memory"
+    ],
+    [
+     6.62,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     6.62,
+     "step",
+     "STEP 1: Check active Diagnostic session, expected session: DEFAULT Session (0x01)"
+    ],
+    [
+     6.64,
+     "pass",
+     "Read DID:F186 [0x22 0xF1 0x86] -> Exp.Pos.Resp [0x62 0xF1 0x86 0x01]  (expected 1, got 1)"
+    ],
+    [
+     6.64,
+     "pass",
+     "Com Frame: BO_safeInfo_1_ (Header 0xA8) shows 'SG_safetyInfo_1_Session_' payload[6]: 0x01  (expected 1, got 1.0)"
+    ],
+    [
+     6.64,
+     "info",
+     "Try to write DID: 0102, VoutSet with another value than the current one (DID data + 1), Expected to PASS"
+    ],
+    [
+     6.64,
+     "step",
+     "STEP 2.1: Read DID: 0102, VoutSet, send Hex Request 0x22 0102, expected positive response 0x62 <0x0102> <Data>"
+    ],
+    [
+     6.74,
+     "pass",
+     "Request: 22 01 02 (VoutSet) -> Pos.Resp [62 01 02 18]"
+    ],
+    [
+     6.74,
+     "info",
+     "DID <0102> data: 24"
+    ],
+    [
+     6.74,
+     "step",
+     "STEP 2.2: Write DID: 0102, VoutSet, send Hex Request 0x2E 0102, with payload 25 expected positive response 0x6E <0x0102> <Data>"
+    ],
+    [
+     6.8,
+     "pass",
+     "SID 0x2E for DID:0102, is working in DEFAULT Session"
+    ],
+    [
+     6.89,
+     "pass",
+     "Request: 22 01 02 (VoutSet) -> Pos.Resp [62 01 02 19]"
+    ],
+    [
+     6.89,
+     "pass",
+     "DID readable after the write"
+    ],
+    [
+     6.89,
+     "pass",
+     "DID <0102> holds the written value  (expected 25, got 25)"
+    ],
+    [
+     6.9,
+     "step",
+     "STEP 2.3: Write DID: 0102, VoutSet, send Hex Request 0x2E 0102, with original payload 24 expected positive response 0x6E <0x0102> <Data>"
+    ],
+    [
+     6.96,
+     "pass",
+     "SID 0x2E for DID:0102, is working in DEFAULT Session"
+    ],
+    [
+     6.96,
+     "pass",
+     "DID readable after the write"
+    ],
+    [
+     6.96,
+     "pass",
+     "DID <0102> holds the written value  (expected 25, got 25)"
+    ],
+    [
+     6.96,
+     "info",
+     "Try to write a non-existent DID 0xFFFF, expected negative response 0x7F 0x2E 0x31 (Request Out Of Range)"
+    ],
+    [
+     7.02,
+     "pass",
+     "Request: 2E FF FF (N/A) -> Neg.Resp [7F 2E 31]  (expected NRC 0x31, got 0x31)"
+    ],
+    [
+     7.02,
+     "step",
+     "PostCond 1.1: Clear Fault Memory"
+    ],
+    [
+     8.08,
+     "step",
+     "PostCond 1.2: Check Fault Memory"
+    ],
+    [
+     8.39,
+     "pass",
+     "Fault Memory is Empty  (expected 0, got 0 - {})"
+    ],
+    [
+     8.39,
+     "step",
+     "PostCond 2.1: Turn KL.15 OFF, wait 10 sec. for BusSleep"
+    ],
+    [
+     18.54,
+     "step",
+     "PostCond 2.2: Check BusSleep"
+    ],
+    [
+     18.54,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_Kl15State_' payload[3]: 0x00 (OFF)  (SG_actInfo_1_Kl15State_ = 0)"
+    ],
+    [
+     18.54,
+     "pass",
+     "Com Frame: BO_actInfo__1_ (Header 0xA4) shows 'SG_actInfo_1_EcuMState_' payload[5]: 0x03 (PRESLEEP)  (SG_actInfo_1_EcuMState_ = 3)"
+    ]
+   ]
+  }
+ ]
+}

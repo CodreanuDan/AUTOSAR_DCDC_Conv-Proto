@@ -527,7 +527,7 @@ static void Dcm_Dsp_WriteDataByIdentifier(const uint8_t *req_ptr)
 		/* Check active diagnostic session */
 		if (!Dcm_DidAllowedInSession(requested_did))
 		{
-			Dcm_SendNegativeResponse(UDS_SID_READ_DATA_BY_ID, UDS_NRC_SERVICE_NOT_SUPP_IN_SES);
+			Dcm_SendNegativeResponse(UDS_SID_WRITE_DATA_BY_ID, UDS_NRC_SERVICE_NOT_SUPP_IN_SES);
 			return;
 		}
 

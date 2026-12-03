@@ -144,6 +144,25 @@ Frame_Table:
       - {name: "SG_safetyInfo_1_Session_", unit: "Flags", color: "#c586c0", byte_offset: 7, size: 1, value_table: {1: "DEFAULT", 3: "EXTENDED"}, scaling: "direct"}
       - {name: "SG_safetyInfo_1_Routine_", unit: "Flags", color: "#f48fb1", byte_offset: 8, size: 1, value_table: {0: "NONE", 1: "PWM_BOOST_0201", 2: "PWM_BUCK_0202", 3: "PID_BOOST_0203", 4: "PID_BUCK_0204", 5: "RELAY_IN_0205", 6: "RELAY_OUT_0206"}, scaling: "direct"}    
 
+# 1b. Frames RECEIVED by the ECU (sent by the master / gateway simulator tab)
+Rx_Frame_Table:
+
+  - header_hex: "C0"
+    name: "BO_cmdInfo__1_"
+    color: "#7C4DFF"
+    description: "Master command to the DC-DC converter: setpoint, relays, fan"
+    length: 12
+    period_ms: 100                  # default cyclic send period of the tab
+    alive: { byte_offset: 9, modulo: 16 }
+    checksum: { byte_offset: 10, type: "sum8" }     # sum of bytes 0..9, terminator 0x0D at byte 11
+    signals:
+    signals:
+      - { name: "SG_cmdInfo_1_Setpoint_V_", unit: "V",   byte_offset: 1, size: 2, min: 0, max: 40,  default: 12, feedback: "SG_pidInfo_1_Setpoint_V_" }
+      - { name: "SG_cmdInfo_1_RelayIn_",    unit: "0/1", byte_offset: 3, size: 1, bit: 0, value_table: { 0: "OPEN", 1: "CLOSED" }, default: 0, feedback: "SG_actInfo_1_RelInStat__" }
+      - { name: "SG_cmdInfo_1_RelayOut_",   unit: "0/1", byte_offset: 3, size: 1, bit: 1, value_table: { 0: "OPEN", 1: "CLOSED" }, default: 0, feedback: "SG_actInfo_1_RelOutStat__" }
+      - { name: "SG_cmdInfo_1_FanMode_",    unit: "0/1", byte_offset: 4, size: 1, value_table: { 0: "AUTO", 1: "MANUAL" }, default: 0, feedback: "SG_fanInfo_1_Mode_" }
+      - { name: "SG_cmdInfo_1_FanDuty_",    unit: "%",   byte_offset: 5, size: 1, min: 0, max: 100, default: 0, feedback: "SG_fanInfo_1_DutyApplied_" }
+
 # 2. UDS Available Routines
 Routine_Table:
   - { name: "BoostPWMTest", rid: "0201", start_cmd: "31 01 02 01", stop_cmd: "31 02 02 01" }
@@ -229,6 +248,10 @@ DTC_Table:
   "0x1A0174": { sae_code: "P1A74", name: "Vin_UNDERVOLTAGE"}
   "0x1A0175": { sae_code: "P1A75", name: "Vout_OVERVOLTAGE"}
   "0x1A0176": { sae_code: "P1A76", name: "Vin_OVERVOLTAGE_SHUTDOWN"}
+  "0x1A0176": { sae_code: "P1A76", name: "Vin_OVERVOLTAGE_SHUTDOWN"}
+  "0x1A0180": { sae_code: "P1A80", name: "MASTER_CMD_TIMEOUT"}
+  "0x1A0181": { sae_code: "P1A81", name: "MASTER_CMD_ALIVE_ERROR"}
+  "0x1A0182": { sae_code: "P1A82", name: "MASTER_CMD_CHECKSUM_ERROR"}
 
 # 4. BZD Table 
 BZD_Table:

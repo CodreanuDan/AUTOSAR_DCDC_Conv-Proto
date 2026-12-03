@@ -38,6 +38,7 @@ void peripheral_loop() {}
 #include "GptSf.h"
 #include "Sht21Sf.h"
 #include "StimSf.h"
+#include "GwCmdSf.h"  
 
 /* ASW Runnable APIs */
 #include "SWC_SensorMeasurement.h"
@@ -113,6 +114,7 @@ void App_Task_100ms(void)
 	/* ASW: UDS 0x31 test routines (500 ms steps). Outside the RUN-only block so a routine is aborted when the ECU leaves RUN. */
 	SWC_RoutineCtrl_Runnable(st == ECUM_STATE_RUN);
 	Stim_MainFunction();   /* override timeout supervision, any ECU state */
+	GwCmd_MainFunction();  /* master command timeout / error hold, any ECU state (SLEEP resets it) */
 
 	if ((st == ECUM_STATE_RUN) || (st == ECUM_STATE_PRE_SLEEP))
 	{
